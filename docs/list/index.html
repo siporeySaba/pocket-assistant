@@ -172,9 +172,12 @@ function renderCatalog() {
   $("bar").hidden = true; $("catBar").hidden = false;
   updateSelBtn();
   const learned = all.filter((i) => i.list === "catalog");
+  // name -> category: starter catalog first, then what the family actually used (overrides)
+  const where = new Map();
+  for (const c of CATS) for (const n of c.common.split(",").map(norm).filter(Boolean)) where.set(n, c.id);
+  for (const l of learned) where.set(norm(l.name), CATS.some((c) => c.id === l.cat) ? l.cat : "other");
   const byCat = new Map(CATS.map((c) => [c.id, new Map()]));
-  for (const c of CATS) for (const n of c.common.split(",").map(norm).filter(Boolean)) byCat.get(c.id).set(n, true);
-  for (const l of learned) (byCat.get(l.cat) || byCat.get("other")).set(norm(l.name), true);
+  for (const [n, c] of where) byCat.get(c).set(n, true);
   let html = `<input class="search" id="search" placeholder="🔍 חיפוש מוצר" value="${esc(filter)}">`;
   for (const c of CATS) {
     const names = [...byCat.get(c.id).keys()].filter((n) => !filter || n.includes(filter)).sort((a, b) => a.localeCompare(b, "he"));
