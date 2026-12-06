@@ -31,7 +31,7 @@ Invoke-Bot "setMyCommands" @{ commands = $cmds }
 # תפריט ברמת צ'אט ספציפי גובר עליו – לכן מגדירים אותו לכל משתמש מאושר.
 $acc0 = Join-Path $env:USERPROFILE ".claude\channels\telegram\access.json"
 if (Test-Path $acc0) {
-  foreach ($id in (Get-Content $acc0 -Raw | ConvertFrom-Json).allowFrom) {
+  foreach ($id in ([IO.File]::ReadAllText($acc0) | ConvertFrom-Json).allowFrom) {
     Invoke-Bot "setMyCommands" @{ commands = $cmds; scope = @{ type = "chat"; chat_id = [long]$id } }
     Invoke-Bot "setChatMenuButton" @{ chat_id = [long]$id; menu_button = @{ type = "commands" } }
   }
@@ -39,7 +39,7 @@ if (Test-Path $acc0) {
 # תגובת 👀 מיידית על כל הודעה שהתקבלה
 $acc = Join-Path $env:USERPROFILE ".claude\channels\telegram\access.json"
 if (Test-Path $acc) {
-  $j = Get-Content $acc -Raw | ConvertFrom-Json
+  $j = [IO.File]::ReadAllText($acc) | ConvertFrom-Json
   if ($j.PSObject.Properties.Name -contains 'ackReaction') { $j.ackReaction = "👀" } else { $j | Add-Member ackReaction "👀" }
   [IO.File]::WriteAllText($acc, ($j | ConvertTo-Json -Depth 10))
   Write-Host "ackReaction set"

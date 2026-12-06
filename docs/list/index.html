@@ -7,17 +7,20 @@
 <meta name="robots" content="noindex">
 <title>רשימת קניות</title>
 <style>
-  :root { --bg:#f5f3ee; --card:#fff; --ink:#1d2421; --mute:#6b736f; --line:#e6e2d9; --accent:#1f7a4d; --accent2:#e9f4ee; --danger:#b3412e; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#141816; --card:#1d2321; --ink:#e9ece9; --mute:#9aa39e; --line:#2c3431; --accent:#4fbf86; --accent2:#1e3329; --danger:#e07a66; } }
+  :root { --bg:#f5f3ee; --card:#fff; --ink:#1d2421; --mute:#6b736f; --line:#e6e2d9; --accent:#1f7a4d; --accent2:#e9f4ee; --sel:#d7efe1; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#141816; --card:#1d2321; --ink:#e9ece9; --mute:#9aa39e; --line:#2c3431; --accent:#4fbf86; --accent2:#1e3329; --sel:#24453a; } }
   * { box-sizing:border-box; }
   body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); font-size:17px; -webkit-tap-highlight-color:transparent; }
-  header { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff; padding:14px 16px 12px; padding-top:calc(14px + env(safe-area-inset-top)); }
+  button, input, select { font-family:inherit; }
+  header { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff; padding:12px 14px 10px; padding-top:calc(12px + env(safe-area-inset-top)); }
   header h1 { margin:0; font-size:20px; display:flex; justify-content:space-between; align-items:baseline; gap:8px; }
   header small { font-weight:400; opacity:.85; font-size:14px; }
   .add { display:flex; gap:8px; margin-top:10px; }
-  .add input { flex:1; min-width:0; border:0; border-radius:12px; padding:12px 14px; font-size:17px; font-family:inherit; }
-  .add select { border:0; border-radius:12px; padding:0 8px; font-size:15px; font-family:inherit; max-width:38%; }
+  .add input { flex:1; min-width:0; border:0; border-radius:12px; padding:12px 14px; font-size:17px; }
   .add button { border:0; border-radius:12px; padding:0 16px; font-size:22px; background:#fff; color:var(--accent); font-weight:700; }
+  .tabs { display:flex; gap:8px; margin-top:10px; }
+  .tabs button { flex:1; border:0; border-radius:10px; padding:9px; font-size:15px; background:rgba(255,255,255,.18); color:#fff; font-weight:600; }
+  .tabs button.on { background:#fff; color:var(--accent); }
   main { padding:12px 12px 120px; max-width:640px; margin:0 auto; }
   .cat { background:var(--card); border:1px solid var(--line); border-radius:16px; margin:10px 0; overflow:hidden; }
   .cat h2 { margin:0; font-size:15px; color:var(--mute); padding:10px 14px 4px; font-weight:600; }
@@ -26,62 +29,85 @@
   .box { width:26px; height:26px; flex:none; border:2px solid var(--accent); border-radius:8px; display:grid; place-items:center; font-size:17px; color:#fff; }
   .item.done .box { background:var(--accent); }
   .item .name { flex:1; }
-  .item .qty { color:var(--mute); font-size:15px; }
+  .qtyt { color:var(--mute); font-size:15px; }
   .item.done .name { text-decoration:line-through; color:var(--mute); }
-  .item .by { color:var(--mute); font-size:12px; }
+  .by { color:var(--mute); font-size:12px; }
   .del { border:0; background:none; color:var(--mute); font-size:20px; padding:4px 8px; }
-  .empty { text-align:center; color:var(--mute); padding:48px 16px; line-height:1.7; }
+  .empty, .msg { text-align:center; color:var(--mute); padding:48px 16px; line-height:1.7; }
+  /* catalog */
+  .search { width:100%; border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:12px; padding:11px 14px; font-size:16px; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; padding:4px 10px 12px; }
+  .prod { display:flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:12px; padding:4px 4px 4px 8px; background:var(--card); min-height:46px; }
+  .prod.sel { background:var(--sel); border-color:var(--accent); }
+  .prod.has { opacity:.55; }
+  .prod .pn { flex:1; border:0; background:none; color:var(--ink); text-align:right; font-size:15px; padding:8px 6px; min-width:0; overflow:hidden; text-overflow:ellipsis; }
+  .prod.sel .pn::before { content:"✓ "; color:var(--accent); font-weight:700; }
+  .prod .pq { width:46px; flex:none; border:1px solid var(--line); border-radius:8px; padding:8px 4px; text-align:center; font-size:16px; background:var(--bg); color:var(--ink); }
   .bar { position:fixed; bottom:0; inset-inline:0; background:var(--card); border-top:1px solid var(--line); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); display:flex; gap:10px; justify-content:center; }
   .bar[hidden] { display:none; }
-  .bar button { border:0; border-radius:12px; padding:12px 18px; font-size:16px; font-family:inherit; background:var(--accent2); color:var(--accent); font-weight:600; }
+  .bar button { border:0; border-radius:12px; padding:12px 18px; font-size:16px; background:var(--accent2); color:var(--accent); font-weight:600; }
   .bar button.go { background:var(--accent); color:#fff; }
-  .msg { text-align:center; padding:60px 20px; color:var(--mute); line-height:1.8; }
+  .bar button:disabled { opacity:.45; }
   .toast { position:fixed; bottom:90px; inset-inline:0; margin:auto; width:max-content; max-width:90%; background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:12px; font-size:15px; opacity:0; transition:opacity .2s; pointer-events:none; }
   .toast.show { opacity:.95; }
+  .me { border:0; background:none; color:#fff; opacity:.85; font-size:13px; padding:0; text-decoration:underline; }
 </style>
 </head>
 <body>
 <header>
   <h1><span>🛒 רשימת קניות</span><small id="count"></small></h1>
+  <div class="tabs"><button id="tabList" class="on">📝 הרשימה</button><button id="tabCat">📋 הוספה מהמאגר</button></div>
   <form class="add" id="addForm" autocomplete="off">
-    <input id="addName" placeholder="מה להוסיף? למשל: חלב 2" aria-label="פריט חדש">
-    <select id="addCat" aria-label="קטגוריה"><option value="">אוטומטי</option></select>
+    <input id="addName" placeholder="מוצר חדש, למשל: חלב 2" aria-label="פריט חדש">
     <button aria-label="הוסף">+</button>
   </form>
 </header>
 <main id="list"><div class="msg">טוען...</div></main>
+<main id="catalog" hidden></main>
 <div class="bar" id="bar" hidden>
   <button id="hideDone">הסתר מסומנים</button>
   <button class="go" id="finish">✓ סיימתי קנייה</button>
+</div>
+<div class="bar" id="catBar" hidden>
+  <button id="clearSel">נקה בחירה</button>
+  <button class="go" id="addSel" disabled>➕ הוסף לרשימה</button>
 </div>
 <div class="toast" id="toast"></div>
 
 <script type="module">
 import { firebaseConfig } from "./config.js";
-import { CATS, guessCat } from "./cats.js";
+import { CATS, guessCat, addQty, catalogId } from "./cats.js";
 
-const key = decodeURIComponent(location.hash.slice(1));
 const $ = (id) => document.getElementById(id);
-const toast = (t) => { const el = $("toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 1800); };
-for (const c of CATS) $("addCat").insertAdjacentHTML("beforeend", `<option value="${c.id}">${c.icon} ${c.name}</option>`);
+const key = decodeURIComponent(location.hash.slice(1));
+const toast = (t) => { const el = $("toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2000); };
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = (s) => String(s || "").trim().replace(/\s+/g, " ");
 
-let me = localStorage.getItem("pa-name");
+// Who is adding: set once from the bot's personal link (?by=name), remembered on this device. Never asks.
+const byParam = new URLSearchParams(location.search).get("by");
+if (byParam) localStorage.setItem("pa-name", byParam.slice(0, 40));
+const me = localStorage.getItem("pa-name") || "";
+
 let hideDone = localStorage.getItem("pa-hide") === "1";
-let items = [];
+let all = [];                 // every doc: list items + catalog entries
+const sel = new Map();        // catalog selection: name -> qty
+let view = "list";
 
-// --- storage: Firestore, or local demo when there is no config ---
+// --- storage: Firestore, or local demo without config ---
 let api;
 if (!firebaseConfig) {
   const load = () => JSON.parse(localStorage.getItem("pa-demo") || "[]");
-  const save = (a) => { localStorage.setItem("pa-demo", JSON.stringify(a)); render(a); };
+  const save = (a) => { localStorage.setItem("pa-demo", JSON.stringify(a)); onData(a); };
   api = {
     watch: (cb) => cb(load()),
+    put: (id, it) => save([...load().filter((x) => x.id !== id), { id, ...it }]),
     add: (it) => save([...load(), { id: crypto.randomUUID(), ...it }]),
     set: (id, patch) => save(load().map((x) => (x.id === id ? { ...x, ...patch } : x))),
     del: (id) => save(load().filter((x) => x.id !== id)),
   };
 } else {
-  if (key.length < 32) { $("list").innerHTML = '<div class="msg">הקישור לא שלם.<br>בקשו מהבוט קישור חדש: "תשלח לי את רשימת הקניות".</div>'; throw 0; }
+  if (key.length < 32) { $("list").innerHTML = '<div class="msg">הקישור לא שלם.<br>בקשו מהבוט קישור: "תשלח לי את רשימת הקניות".</div>'; throw 0; }
   const V = "10.12.2";
   const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
   const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
@@ -91,64 +117,137 @@ if (!firebaseConfig) {
   if (fam.data().name) document.title = "🛒 " + fam.data().name;
   const col = fs.collection(db, "f", key, "items");
   api = {
-    watch: (cb) => fs.onSnapshot(fs.query(col, fs.where("list", "==", "shopping")), (s) => cb(s.docs.map((d) => ({ id: d.id, ...d.data() })))),
+    watch: (cb) => fs.onSnapshot(col, (s) => cb(s.docs.map((d) => ({ id: d.id, ...d.data() })))),
+    put: (id, it) => fs.setDoc(fs.doc(col, id), it),
     add: (it) => fs.addDoc(col, it),
     set: (id, patch) => fs.updateDoc(fs.doc(col, id), patch),
     del: (id) => fs.deleteDoc(fs.doc(col, id)),
   };
 }
 
-function esc(s) { return String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+const items = () => all.filter((i) => (i.list || "shopping") === "shopping");
+const openByName = (n) => items().find((i) => !i.done && norm(i.name) === norm(n));
 
-function render(list) {
-  items = list;
-  const open = items.filter((i) => !i.done).length;
-  $("count").textContent = items.length ? `${open} נשארו מתוך ${items.length}` : "";
-  $("bar").hidden = !items.length;
+// Add one product: merge into an open row with the same name (quantities add up), and remember it in the catalog.
+function addProduct(name, qty, cat) {
+  name = norm(name).slice(0, 80); if (!name) return;
+  cat = cat || catOf(name);
+  const ex = openByName(name);
+  if (ex) api.set(ex.id, { qty: addQty(ex.qty, qty), ts: Date.now() });
+  else api.add({ name, cat, list: "shopping", qty: qty && qty !== "1" ? String(qty) : "", done: false, by: me, ts: Date.now(), doneAt: 0 });
+  api.put(catalogId(name), { name, cat, list: "catalog", qty: "", done: false, by: "", ts: Date.now(), doneAt: 0 });
+}
+function catOf(name) {
+  const known = all.find((i) => i.list === "catalog" && norm(i.name) === norm(name));
+  if (known) return known.cat;
+  const c = CATS.find((c) => c.common.split(",").map(norm).includes(norm(name)));
+  return c ? c.id : guessCat(name);
+}
+
+function onData(list) { all = list; render(); }
+function render() { view === "list" ? renderList() : renderCatalog(); }
+
+function renderList() {
+  const its = items();
+  const open = its.filter((i) => !i.done).length;
+  $("count").textContent = its.length ? `${open} נשארו מתוך ${its.length}` : "";
+  $("bar").hidden = !its.length; $("catBar").hidden = true;
   $("hideDone").textContent = hideDone ? "הצג מסומנים" : "הסתר מסומנים";
-  if (!items.length) { $("list").innerHTML = '<div class="empty">הרשימה ריקה ✨<br>הוסיפו כאן למעלה, או כתבו לבוט: "תוסיף חלב וביצים".</div>'; return; }
+  if (!its.length) { $("list").innerHTML = '<div class="empty">הרשימה ריקה ✨<br>הוסיפו כאן למעלה, מ"📋 הוספה מהמאגר", או כתבו לבוט: "תוסיף חלב וביצים".</div>'; return; }
   let html = "";
   for (const c of CATS) {
-    let rows = items.filter((i) => (i.cat || "other") === c.id || (c.id === "other" && !CATS.some((k) => k.id === i.cat)));
+    let rows = its.filter((i) => (CATS.some((k) => k.id === i.cat) ? i.cat : "other") === c.id);
     if (hideDone) rows = rows.filter((i) => !i.done);
     if (!rows.length) continue;
     rows.sort((a, b) => (a.done - b.done) || String(a.name).localeCompare(b.name, "he"));
     html += `<section class="cat"><h2>${c.icon} ${c.name}</h2>`;
-    for (const i of rows) html += `<div class="item${i.done ? " done" : ""}" data-id="${i.id}"><span class="box">${i.done ? "✓" : ""}</span><span class="name">${esc(i.name)}${i.qty ? ` <span class="qty">× ${esc(i.qty)}</span>` : ""}${i.by ? `<div class="by">${esc(i.by)}</div>` : ""}</span><button class="del" aria-label="מחק">✕</button></div>`;
+    for (const i of rows) html += `<div class="item${i.done ? " done" : ""}" data-id="${i.id}"><span class="box">${i.done ? "✓" : ""}</span><span class="name">${esc(i.name)}${i.qty ? ` <span class="qtyt">× ${esc(i.qty)}</span>` : ""}${i.by ? `<div class="by">${esc(i.by)}</div>` : ""}</span><button class="del" aria-label="מחק">✕</button></div>`;
     html += "</section>";
   }
   $("list").innerHTML = html || '<div class="empty">הכול סומן 🎉</div>';
 }
 
+let filter = "";
+function renderCatalog() {
+  $("bar").hidden = true; $("catBar").hidden = false;
+  updateSelBtn();
+  const learned = all.filter((i) => i.list === "catalog");
+  const byCat = new Map(CATS.map((c) => [c.id, new Map()]));
+  for (const c of CATS) for (const n of c.common.split(",").map(norm).filter(Boolean)) byCat.get(c.id).set(n, true);
+  for (const l of learned) (byCat.get(l.cat) || byCat.get("other")).set(norm(l.name), true);
+  let html = `<input class="search" id="search" placeholder="🔍 חיפוש מוצר" value="${esc(filter)}">`;
+  for (const c of CATS) {
+    const names = [...byCat.get(c.id).keys()].filter((n) => !filter || n.includes(filter)).sort((a, b) => a.localeCompare(b, "he"));
+    if (!names.length) continue;
+    html += `<section class="cat"><h2>${c.icon} ${c.name}</h2><div class="grid">`;
+    for (const n of names) {
+      const s = sel.has(n), has = !!openByName(n);
+      html += `<div class="prod${s ? " sel" : ""}${has && !s ? " has" : ""}" data-n="${esc(n)}" data-c="${c.id}"><button class="pn">${esc(n)}${has && !s ? " · ברשימה" : ""}</button><input class="pq" inputmode="decimal" value="${esc(s ? sel.get(n) : "1")}" aria-label="כמות"></div>`;
+    }
+    html += "</div></section>";
+  }
+  $("catalog").innerHTML = html;
+  const sb = $("search");
+  sb.oninput = () => { filter = norm(sb.value); const pos = sb.selectionStart; renderCatalog(); const n = $("search"); n.focus(); n.setSelectionRange(pos, pos); };
+}
+function updateSelBtn() { const n = sel.size; $("addSel").disabled = !n; $("addSel").textContent = n ? `➕ הוסף ${n} מוצרים לרשימה` : "➕ בחרו מוצרים"; }
+
+$("catalog").addEventListener("click", (e) => {
+  const p = e.target.closest(".prod"); if (!p || e.target.classList.contains("pq")) return;
+  const n = p.dataset.n;
+  if (sel.has(n)) sel.delete(n); else sel.set(n, p.querySelector(".pq").value || "1");
+  p.classList.toggle("sel", sel.has(n)); p.classList.remove("has"); updateSelBtn();
+});
+// Tapping the quantity clears the "1" so you can type right away; typing selects the product.
+$("catalog").addEventListener("focusin", (e) => { if (e.target.classList.contains("pq")) e.target.value = ""; });
+$("catalog").addEventListener("input", (e) => {
+  if (!e.target.classList.contains("pq")) return;
+  const p = e.target.closest(".prod"); sel.set(p.dataset.n, e.target.value.trim() || "1"); p.classList.add("sel"); updateSelBtn();
+});
+$("catalog").addEventListener("focusout", (e) => {
+  if (!e.target.classList.contains("pq")) return;
+  const n = e.target.closest(".prod").dataset.n;
+  if (!e.target.value.trim()) e.target.value = sel.get(n) || "1";
+});
+$("addSel").onclick = () => {
+  const cats = new Map([...document.querySelectorAll(".prod")].map((p) => [p.dataset.n, p.dataset.c]));
+  for (const [n, q] of sel) addProduct(n, q, cats.get(n));
+  toast(`נוספו ${sel.size} מוצרים 🛒`); sel.clear(); filter = ""; show("list");
+};
+$("clearSel").onclick = () => { sel.clear(); renderCatalog(); };
+
 $("list").addEventListener("click", (e) => {
   const row = e.target.closest(".item"); if (!row) return;
-  const it = items.find((x) => x.id === row.dataset.id); if (!it) return;
+  const it = all.find((x) => x.id === row.dataset.id); if (!it) return;
   if (e.target.closest(".del")) { api.del(it.id); toast(`"${it.name}" נמחק`); return; }
   api.set(it.id, { done: !it.done, doneAt: !it.done ? Date.now() : 0 });
 });
 
 $("addForm").addEventListener("submit", (e) => {
   e.preventDefault();
-  let raw = $("addName").value.trim(); if (!raw) return;
-  if (!me) { me = (prompt("איך קוראים לך? (יופיע ליד מה שהוספת)") || "").trim().slice(0, 40); if (me) localStorage.setItem("pa-name", me); }
+  const raw = $("addName").value.trim(); if (!raw) return;
   for (let name of raw.split(/,|،/).map((s) => s.trim()).filter(Boolean)) {
     let qty = "";
     const m = name.match(/^(.*?)[\s×x*]+(\d+(?:\.\d+)?\s*(?:ק"ג|קג|גרם|יח'?|ליטר)?)$/);
     if (m && m[1].trim()) { name = m[1].trim(); qty = m[2]; }
-    api.add({ name: name.slice(0, 80), cat: $("addCat").value || guessCat(name), list: "shopping", qty, done: false, by: me || "", ts: Date.now(), doneAt: 0 });
+    addProduct(name, qty);
   }
-  $("addName").value = ""; $("addCat").value = "";
+  $("addName").value = "";
+  if (view !== "list") show("list");
 });
 
-$("hideDone").onclick = () => { hideDone = !hideDone; localStorage.setItem("pa-hide", hideDone ? "1" : "0"); render(items); };
+function show(v) { view = v; $("list").hidden = v !== "list"; $("catalog").hidden = v !== "catalog"; $("tabList").classList.toggle("on", v === "list"); $("tabCat").classList.toggle("on", v === "catalog"); window.scrollTo(0, 0); render(); }
+$("tabList").onclick = () => show("list");
+$("tabCat").onclick = () => show("catalog");
+$("hideDone").onclick = () => { hideDone = !hideDone; localStorage.setItem("pa-hide", hideDone ? "1" : "0"); render(); };
 $("finish").onclick = () => {
-  const done = items.filter((i) => i.done);
+  const done = items().filter((i) => i.done);
   if (!done.length) { toast("עוד לא סימנתם כלום"); return; }
   if (!confirm(`להסיר ${done.length} פריטים שנקנו? מה שלא סומן יישאר לקנייה הבאה.`)) return;
   done.forEach((i) => api.del(i.id)); toast("כל הכבוד! 🛒");
 };
 
-api.watch(render);
+api.watch(onData);
 </script>
 </body>
 </html>

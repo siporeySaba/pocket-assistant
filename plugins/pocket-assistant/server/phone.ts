@@ -134,8 +134,8 @@ function familyCfg() {
 const CAT_IDS = ["veg", "dairy", "bread", "meat", "dry", "frozen", "drinks", "snacks", "clean", "care", "baby", "other"];
 const CAT_NAMES: Record<string, string> = { veg: "🥬 ירקות ופירות", dairy: "🧀 מוצרי חלב וביצים", bread: "🍞 לחם ומאפים", meat: "🍗 בשר, עוף ודגים", dry: "🥫 יבשים ושימורים", frozen: "🧊 קפואים", drinks: "🥤 משקאות", snacks: "🍫 חטיפים ומתוקים", clean: "🧽 ניקיון ובית", care: "🧴 טואלטיקה ופארם", baby: "👶 תינוקות וילדים", other: "🛒 אחר" };
 const SHOP_TOOLS = [
-  { name: "shopping_list", description: "Show the family's shared shopping list (grouped by category) and the link to the live page where family members check items off while shopping. Use for 'מה ברשימה', 'תשלח לי את רשימת הקניות', /list.", inputSchema: { type: "object", properties: {} } },
-  { name: "shopping_add", description: "Add items to the family's shared shopping list. Split the user's text into separate items; put quantities in qty; choose the category id yourself.", inputSchema: { type: "object", properties: { items: { type: "array", items: { type: "object", properties: { name: { type: "string" }, qty: { type: "string", description: "e.g. '2', '1 ק\"ג'" }, cat: { type: "string", enum: CAT_IDS } }, required: ["name", "cat"] } }, by: { type: "string", description: "First name of who asked (from the Telegram message), if known" } }, required: ["items"] } },
+  { name: "shopping_list", description: "Show the family's shared shopping list (grouped by category) and the link to the live page where family members check items off while shopping. Use for 'מה ברשימה', 'תשלח לי את רשימת הקניות', /list.", inputSchema: { type: "object", properties: { by: { type: "string", description: "First name of who asked (from notes/family.md) – puts their name in the link so items they add on the page are signed automatically" } } } },
+  { name: "shopping_add", description: "Add items to the family's shared shopping list. Split the user's text into separate items; put quantities in qty; choose the category id yourself. An item already open on the list is merged (quantities add up). The result starts with 'reaction: <emoji>': react with that emoji on the user's message (telegram react tool) INSTEAD of a text reply; send text only if quantities were merged (one short line) or something failed.", inputSchema: { type: "object", properties: { items: { type: "array", items: { type: "object", properties: { name: { type: "string" }, qty: { type: "string", description: "e.g. '2', '1 ק\"ג'" }, cat: { type: "string", enum: CAT_IDS } }, required: ["name", "cat"] } }, by: { type: "string", description: "First name of who asked (from the Telegram message), if known" } }, required: ["items"] } },
   { name: "shopping_remove", description: "Remove items from the shopping list by name (partial match). Use for 'תוריד את החלב', 'כבר לא צריך ביצים'.", inputSchema: { type: "object", properties: { names: { type: "array", items: { type: "string" } } }, required: ["names"] } },
   { name: "shopping_mark", description: "Mark items as bought (done=true) or not bought (done=false). Use for 'קניתי חלב'.", inputSchema: { type: "object", properties: { names: { type: "array", items: { type: "string" } }, done: { type: "boolean" } }, required: ["names", "done"] } },
   { name: "shopping_finish", description: "Finish a shopping trip: delete every item marked as bought; unbought items stay for next time. Use for 'סיימתי קנייה'.", inputSchema: { type: "object", properties: {} } },
@@ -164,21 +164,41 @@ async function shopItems(): Promise<FsItem[]> {
   } while (token);
   return out;
 }
-const matchAny = (it: FsItem, names: string[]) => names.some((n) => n && (it.name.includes(n.trim()) || n.trim().includes(it.name)));
+// Telegram lets bots react only with a fixed emoji set, so categories map to the closest allowed one.
+const CAT_REACTION: Record<string, string> = { veg: "🍓", dairy: "👌", bread: "👌", meat: "🌭", dry: "👌", frozen: "☃", drinks: "🍾", snacks: "🎉", clean: "🆒", care: "💊", baby: "😇", other: "✍" };
+function addQty(a: string, b: string) {
+  const p = (q: string) => { const m = String(q || "1").trim().match(/^(\d+(?:\.\d+)?)\s*(.*)$/); return m ? { n: Number(m[1]), u: m[2] } : null; };
+  const x = p(a), y = p(b);
+  if (x && y && x.u === y.u) { const s = x.n + y.n; return (Number.isInteger(s) ? String(s) : s.toFixed(1)) + (x.u ? " " + x.u : ""); }
+  return [a || "1", b || "1"].join(" + ");
+}
+const catalogId = (name: string) => "c_" + String(name).trim().replace(/[\/\s.]+/g, "_").slice(0, 80);
+const matchAny =(it: FsItem, names: string[]) => names.some((n) => n && (it.name.includes(n.trim()) || n.trim().includes(it.name)));
 async function shopping(name: string, a: any) {
   const c = familyCfg();
-  const link = c.LIST_URL + "#" + c.FAMILY_KEY;
+  const link = c.LIST_URL + (a?.by ? "?by=" + encodeURIComponent(clean(a.by, 40)) : "") + "#" + c.FAMILY_KEY;
   if (name === "shopping_add") {
     const list: any[] = Array.isArray(a?.items) ? a.items : [];
     const existing = await shopItems();
-    const added: string[] = [], skipped: string[] = [];
+    const added: string[] = [], merged: string[] = [], cats = new Set<string>();
     for (const it of list.slice(0, 40)) {
-      const n = clean(it?.name, 80).trim(); if (!n) continue;
-      if (existing.some((e) => !e.done && e.name === n)) { skipped.push(n); continue; }
-      await fsReq("/items", { method: "POST", body: JSON.stringify({ fields: toFs({ name: n, cat: CAT_IDS.includes(it.cat) ? it.cat : "other", list: "shopping", qty: clean(it.qty, 20), done: false, by: clean(a?.by, 40), ts: Date.now(), doneAt: 0 }) }) });
-      added.push(n + (it.qty ? ` × ${it.qty}` : ""));
+      const n = clean(it?.name, 80).trim().replace(/\s+/g, " "); if (!n) continue;
+      const cat = CAT_IDS.includes(it.cat) ? it.cat : "other"; cats.add(cat);
+      const q = clean(it.qty, 20).trim();
+      const ex = existing.find((e) => !e.done && e.name.trim() === n);
+      if (ex) {
+        const nq = addQty(ex.qty, q);
+        await fsReq(`/items/${ex.id}`, { method: "PATCH", body: JSON.stringify({ fields: toFs({ qty: nq, ts: Date.now() }) }) }, "&updateMask.fieldPaths=qty&updateMask.fieldPaths=ts");
+        merged.push(`${n}: ${ex.qty || "1"} + ${q || "1"} = ${nq}`);
+      } else {
+        await fsReq("/items", { method: "POST", body: JSON.stringify({ fields: toFs({ name: n, cat, list: "shopping", qty: q && q !== "1" ? q : "", done: false, by: clean(a?.by, 40), ts: Date.now(), doneAt: 0 }) }) });
+        added.push(n + (q ? ` × ${q}` : ""));
+      }
+      // remember the product in the family catalog (shown in the page's "הוספה מהמאגר")
+      await fsReq(`/items/${encodeURIComponent(catalogId(n))}`, { method: "PATCH", body: JSON.stringify({ fields: toFs({ name: n, cat, list: "catalog", qty: "", done: false, by: "", ts: Date.now(), doneAt: 0 }) }) }).catch(() => {});
     }
-    return text(`נוספו: ${added.join(", ") || "כלום"}${skipped.length ? `\nכבר ברשימה: ${skipped.join(", ")}` : ""}\nקישור לרשימה: ${link}`);
+    const reaction = cats.size === 1 ? CAT_REACTION[[...cats][0]] : "✍";
+    return text(`reaction: ${reaction}\nנוספו: ${added.join(", ") || "—"}${merged.length ? `\nאוחדו כמויות: ${merged.join("; ")}` : ""}`);
   }
   if (name === "shopping_remove" || name === "shopping_mark") {
     const names: string[] = (a?.names ?? []).map((s: any) => clean(s, 80));
