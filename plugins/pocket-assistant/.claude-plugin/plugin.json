@@ -1,0 +1,6 @@
+{
+  "name": "pocket-assistant",
+  "version": "0.1.0",
+  "description": "עוזר אישי בטלגרם: יומן, תזכורות ושליטה בטלפון (אנדרואיד/אייפון) דרך Claude Code. נשען על ערוץ הטלגרם הרשמי telegram@claude-plugins-official.",
+  "keywords": ["telegram", "assistant", "android", "tasker", "iphone", "hebrew"]
+}

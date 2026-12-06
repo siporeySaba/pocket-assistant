@@ -1,0 +1,14 @@
+{
+  "enabledPlugins": { "telegram@claude-plugins-official": true },
+  "permissions": {
+    "allow": [
+      "mcp__plugin_telegram_telegram",
+      "mcp__plugin_pocket-assistant_phone",
+      "WebSearch",
+      "WebFetch(domain:www.hebcal.com)",
+      "Read(./notes/**)",
+      "Edit(./notes/**)",
+      "Read(~/.claude/channels/telegram/inbox/**)"
+    ]
+  }
+}
