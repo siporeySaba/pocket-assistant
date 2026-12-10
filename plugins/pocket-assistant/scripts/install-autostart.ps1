@@ -18,7 +18,8 @@ if (Test-Path $cfg) {
 }
 $runner = Join-Path $PSScriptRoot "run-forever.ps1"
 $arg = "-NoProfile -ExecutionPolicy Bypass -WindowStyle Minimized -File `"$runner`" `"$WorkDir`""
-$action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument $arg
+# conhost (חלון קונסולה פשוט) ולא Windows Terminal: ב-Terminal חלון הבוט המוקטן תפס ליבת מעבד שלמה כל הזמן
+$action = New-ScheduledTaskAction -Execute "conhost.exe" -Argument "powershell.exe $arg"
 $trigger = New-ScheduledTaskTrigger -AtLogOn -User "$env:USERDOMAIN\$env:USERNAME"
 $trigger.Delay = "PT30S"   # לתת לרשת לעלות
 $settings = New-ScheduledTaskSettingsSet -RestartCount 999 -RestartInterval (New-TimeSpan -Minutes 1) -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -ExecutionTimeLimit ([TimeSpan]::Zero) -MultipleInstances IgnoreNew
