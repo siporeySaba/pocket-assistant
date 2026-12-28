@@ -56,9 +56,9 @@ export function fmtNum(n) {
   return String(Math.round(n * 10) / 10);
 }
 
-// Scale a quantity string by f. Non-numeric quantities stay as they are.
+// Scale a quantity string by f (1 just tidies it: "1 1/2" -> "1½"). Non-numeric quantities stay as they are.
 export function scaleQty(q, f) {
-  if (f === 1 || q === undefined || q === null) return q ?? "";
+  if (q === undefined || q === null) return "";
   const p = parseQty(q);
   if (!p) return String(q);
   return p.map((x) => fmtNum(x * f)).join("-");

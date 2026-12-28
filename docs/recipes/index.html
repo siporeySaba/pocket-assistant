@@ -36,6 +36,8 @@
   .box { width:22px; height:22px; flex:none; margin-top:2px; border:2px solid var(--accent); border-radius:7px; display:grid; place-items:center; font-size:14px; color:#fff; }
   .ing.done .box { background:var(--accent); }
   .ing.done .t { text-decoration:line-through; color:var(--mute); }
+  .ing.pick .box { background:var(--accent); }
+  .ing.off .t { color:var(--mute); }
   .q { font-weight:700; }
   .note { color:var(--mute); font-size:14px; }
   ol { margin:0; padding:4px 14px 6px 14px; padding-inline-start:38px; }
@@ -194,14 +196,14 @@ $("shop").onclick = () => {
     pick.push({ name: norm(it.n).slice(0, 80), qty: [q, it.u].filter(Boolean).join(" ").slice(0, 30), cat: it.c || guessCat(it.n), on: true });
   }
   $("shopList").innerHTML = pick.map((p, i) => `<div class="ing" data-p="${i}"><span class="box">✓</span><span class="t">${p.qty ? `<span class="q">${esc(p.qty)}</span> ` : ""}${esc(p.name)}</span></div>`).join("");
-  [...$("shopList").children].forEach((el) => el.classList.add("done"));
+  [...$("shopList").children].forEach((el) => el.classList.add("pick"));
   updShop(); $("sheet").hidden = false;
 };
 function updShop() { const n = pick.filter((p) => p.on).length; $("shopAdd").disabled = !n; $("shopAdd").textContent = n ? `➕ הוסף ${n}` : "➕ בחרו רכיבים"; }
 $("shopList").addEventListener("click", (e) => {
   const el = e.target.closest("[data-p]"); if (!el) return;
   const p = pick[el.dataset.p]; p.on = !p.on;
-  el.classList.toggle("done", p.on); el.querySelector(".box").textContent = p.on ? "✓" : ""; updShop();
+  el.classList.toggle("pick", p.on); el.classList.toggle("off", !p.on); el.querySelector(".box").textContent = p.on ? "✓" : ""; updShop();
 });
 $("shopCancel").onclick = () => { $("sheet").hidden = true; };
 $("sheet").onclick = (e) => { if (e.target === $("sheet")) $("sheet").hidden = true; };

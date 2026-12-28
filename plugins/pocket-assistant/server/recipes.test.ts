@@ -35,7 +35,7 @@ const PANCAKE = {
 test("WhatsApp text, plain and doubled", () => {
   const t = waText(cleanRecipe(PANCAKE, ["dry", "dairy"]));
   expect(t).toContain("*פנקייק*");
-  expect(t).toContain("• 1 1/2 כוס קמח");
+  expect(t).toContain("• 1½ כוס קמח");
   expect(t).toContain("1. מערבבים הכול.\n2. מטגנים במחבת חמה.");
   expect(t).toContain("⏱️ הכנה: 10 דקות | בישול/אפייה: 15 דקות");
   const d = waText(cleanRecipe(PANCAKE), 2);
