@@ -6,6 +6,7 @@ import { existsSync, readFileSync } from "fs";
 import { homedir } from "os";
 import { join } from "path";
 import { DAF_TOOLS, dafTool } from "./daf";
+import { RECIPE_TOOLS, recipeTool } from "./recipes";
 
 const CONFIG = join(homedir(), ".claude", "pocket-assistant", "phone.env");
 
@@ -233,6 +234,9 @@ async function callTool(name: string, args: any) {
   if (SHOP_TOOLS.some((t) => t.name === name)) {
     try { return await shopping(name, args ?? {}); } catch (e: any) { return text(String(e?.message ?? e), true); }
   }
+  if (RECIPE_TOOLS.some((t) => t.name === name)) {
+    try { return text(await recipeTool(name, args ?? {}, { fsReq, cfg: familyCfg, shopCats: CAT_IDS })); } catch (e: any) { return text(String(e?.message ?? e), true); }
+  }
   if (DAF_TOOLS.some((t) => t.name === name)) {
     try { return text(await dafTool(name, args ?? {})); } catch (e: any) { return text(String(e?.message ?? e), true); }
   }
@@ -269,7 +273,7 @@ async function handle(msg: any) {
       return send({ jsonrpc: "2.0", id, result: { protocolVersion: params?.protocolVersion ?? "2024-11-05", capabilities: { tools: {} }, serverInfo: { name: "pocket-phone", version: "0.1.0" } } });
     }
     if (method === "tools/list") {
-      return send({ jsonrpc: "2.0", id, result: { tools: [...TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })), TRANSCRIBE, WEATHER, ...SHOP_TOOLS, ...DAF_TOOLS] } });
+      return send({ jsonrpc: "2.0", id, result: { tools: [...TOOLS.map(({ name, description, inputSchema }) => ({ name, description, inputSchema })), TRANSCRIBE, WEATHER, ...SHOP_TOOLS, ...RECIPE_TOOLS, ...DAF_TOOLS] } });
     }
     if (method === "tools/call") {
       return send({ jsonrpc: "2.0", id, result: await callTool(params?.name, params?.arguments) });

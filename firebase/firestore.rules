@@ -3,7 +3,7 @@ rules_version = '2';
 // Pocket Assistant – family data.
 // Every family lives under f/{key}. The key is a long random secret (32+ chars) that only the
 // family's bot and its members' links know. There is no way to list families, so a key can't be found.
-// Inside a family: members/{telegramId}, items/{id} (shopping and future lists), and room for more.
+// Inside a family: members/{telegramId}, items/{id} (shopping and future lists), recipes/{id}, and room for more.
 service cloud.firestore {
   match /databases/{database}/documents {
 
@@ -36,6 +36,17 @@ service cloud.firestore {
           && smallStr(request.resource.data.cat, 30)
           && smallStr(request.resource.data.list, 30)
           && request.resource.data.done is bool;
+      }
+
+      // Recipes: the full recipe is one JSON string in data (parsed by the page and the bot).
+      match /recipes/{id} {
+        allow read: if okKey(key) && famExists(key);
+        allow delete: if okKey(key) && famExists(key);
+        allow create, update: if okKey(key) && famExists(key)
+          && request.resource.data.keys().hasOnly(['title', 'cat', 'data', 'by', 'ts', 'updated'])
+          && smallStr(request.resource.data.title, 100)
+          && smallStr(request.resource.data.cat, 30)
+          && smallStr(request.resource.data.data, 40000);
       }
     }
   }

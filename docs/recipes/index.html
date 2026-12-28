@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#b4532a">
+<meta name="robots" content="noindex">
+<title>ספר המתכונים</title>
+<style>
+  :root { --bg:#f7f2ec; --card:#fff; --ink:#24201d; --mute:#76695f; --line:#eadfd4; --accent:#b4532a; --accent2:#f8e9e0; --sel:#f3d9ca; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#171412; --card:#221d1a; --ink:#efe8e2; --mute:#a99b90; --line:#352c27; --accent:#e58a5c; --accent2:#3a2a21; --sel:#4a3326; } }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.5; -webkit-tap-highlight-color:transparent; }
+  button, input { font-family:inherit; }
+  header { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff; padding:12px 14px 10px; padding-top:calc(12px + env(safe-area-inset-top)); }
+  header h1 { margin:0; font-size:20px; display:flex; align-items:center; gap:10px; }
+  header h1 span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .back { border:0; background:rgba(255,255,255,.2); color:#fff; border-radius:10px; padding:6px 12px; font-size:16px; }
+  .search { width:100%; margin-top:10px; border:0; border-radius:12px; padding:11px 14px; font-size:16px; }
+  main { padding:12px 12px 120px; max-width:680px; margin:0 auto; }
+  .cat { background:var(--card); border:1px solid var(--line); border-radius:16px; margin:10px 0; overflow:hidden; }
+  .cat h2 { margin:0; font-size:15px; color:var(--mute); padding:10px 14px 4px; font-weight:600; }
+  .rec { display:block; width:100%; text-align:right; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); padding:13px 14px; font-size:17px; }
+  .cat h2 + .rec { border-top:0; }
+  .rec small { display:block; color:var(--mute); font-size:13px; }
+  .msg { text-align:center; color:var(--mute); padding:48px 16px; line-height:1.7; }
+  .meta { color:var(--mute); font-size:15px; margin:2px 0 10px; }
+  .scale { display:flex; gap:6px; align-items:center; margin:10px 0 4px; flex-wrap:wrap; }
+  .scale span { color:var(--mute); font-size:15px; margin-inline-end:4px; }
+  .scale button { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:7px 13px; font-size:16px; }
+  .scale button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; margin:12px 0; padding:4px 0 6px; }
+  .card h2 { margin:0; font-size:17px; padding:10px 14px 4px; }
+  .card h3 { margin:0; font-size:14px; color:var(--accent); padding:10px 14px 2px; font-weight:700; }
+  .ing { display:flex; gap:12px; align-items:flex-start; padding:9px 14px; cursor:pointer; }
+  .box { width:22px; height:22px; flex:none; margin-top:2px; border:2px solid var(--accent); border-radius:7px; display:grid; place-items:center; font-size:14px; color:#fff; }
+  .ing.done .box { background:var(--accent); }
+  .ing.done .t { text-decoration:line-through; color:var(--mute); }
+  .q { font-weight:700; }
+  .note { color:var(--mute); font-size:14px; }
+  ol { margin:0; padding:4px 14px 6px 14px; padding-inline-start:38px; }
+  ol li { padding:7px 0; cursor:pointer; }
+  ol li.done { color:var(--mute); text-decoration:line-through; }
+  .notes { padding:4px 14px 8px; margin:0; padding-inline-start:32px; }
+  .src { color:var(--mute); font-size:14px; padding:0 4px; word-break:break-all; }
+  .bar { position:fixed; bottom:0; inset-inline:0; background:var(--card); border-top:1px solid var(--line); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); display:flex; gap:10px; justify-content:center; }
+  .bar[hidden] { display:none; }
+  .bar button { border:0; border-radius:12px; padding:12px 16px; font-size:16px; background:var(--accent2); color:var(--accent); font-weight:600; }
+  .bar button.go { background:var(--accent); color:#fff; }
+  .bar button:disabled { opacity:.45; }
+  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:10; display:flex; align-items:flex-end; }
+  .sheet[hidden] { display:none; }
+  .sheet > div { background:var(--bg); width:100%; max-width:680px; margin:0 auto; max-height:85vh; overflow:auto; border-radius:18px 18px 0 0; padding:14px 12px 100px; }
+  .sheet h2 { margin:4px 6px 6px; font-size:18px; }
+  .sheet p { margin:0 6px 8px; color:var(--mute); font-size:14px; }
+  .toast { position:fixed; bottom:90px; inset-inline:0; margin:auto; width:max-content; max-width:90%; background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:12px; font-size:15px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:20; }
+  .toast.show { opacity:.95; }
+  @media print { header, .bar, .scale { display:none; } body { background:#fff; } .card { border:0; } }
+</style>
+</head>
+<body>
+<header>
+  <h1><button class="back" id="back" hidden>→ כל המתכונים</button><span id="title">📖 ספר המתכונים</span></h1>
+  <input class="search" id="search" placeholder="🔍 חיפוש לפי שם או רכיב" autocomplete="off">
+</header>
+<main id="main"><div class="msg">טוען...</div></main>
+<div class="bar" id="bar" hidden>
+  <button id="copy">📋 העתק לוואטסאפ</button>
+  <button class="go" id="shop">🛒 הוסף לרשימת הקניות</button>
+</div>
+<div class="sheet" id="sheet" hidden><div>
+  <h2>🛒 מה להוסיף לרשימה?</h2>
+  <p>סמנו רק מה שחסר בבית. הכמויות לפי הכמות שבחרתם במתכון.</p>
+  <div class="card" id="shopList"></div>
+  <div class="bar"><button id="shopCancel">ביטול</button><button class="go" id="shopAdd">➕ הוסף</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+import { firebaseConfig } from "../list/config.js";
+import { guessCat, addQty } from "../list/cats.js";
+import { RECIPE_CATS, catName, scaleQty, scaleServes, timesLine, waText } from "./format.js";
+
+const $ = (id) => document.getElementById(id);
+const key = decodeURIComponent(location.hash.slice(1));
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const norm = (s) => String(s || "").trim().replace(/\s+/g, " ");
+const toast = (t) => { const el = $("toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2200); };
+const byParam = new URLSearchParams(location.search).get("by");
+if (byParam) localStorage.setItem("pa-name", byParam.slice(0, 40));
+const me = localStorage.getItem("pa-name") || "";
+
+if (key.length < 32) { $("main").innerHTML = '<div class="msg">הקישור לא שלם.<br>בקשו מהבוט: "תשלח לי את ספר המתכונים".</div>'; throw 0; }
+const V = "10.12.2";
+const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+const db = fs.getFirestore(initializeApp(firebaseConfig));
+const fam = await fs.getDoc(fs.doc(db, "f", key)).catch(() => null);
+if (!fam || !fam.exists()) { $("main").innerHTML = '<div class="msg">ספר המתכונים לא נמצא.<br>בקשו מהבוט קישור חדש.</div>'; throw 0; }
+const recCol = fs.collection(db, "f", key, "recipes");
+const itemCol = fs.collection(db, "f", key, "items");
+
+let recipes = [];      // { id, title, cat, r }
+let items = [];        // shopping list (for merging quantities)
+let current = new URLSearchParams(location.search).get("r");
+let factor = 1;
+let filter = "";
+const ticks = new Set(); // ingredients/steps ticked while cooking (this device only)
+
+function go(id) {
+  current = id; factor = 1; ticks.clear();
+  const u = new URL(location.href);
+  if (id) u.searchParams.set("r", id); else u.searchParams.delete("r");
+  history.pushState(null, "", u);
+  window.scrollTo(0, 0); render();
+}
+window.addEventListener("popstate", () => { current = new URLSearchParams(location.search).get("r"); factor = 1; ticks.clear(); render(); });
+
+function render() { current ? renderRecipe() : renderList(); }
+
+function renderList() {
+  document.title = "📖 ספר המתכונים";
+  $("title").textContent = "📖 ספר המתכונים"; $("back").hidden = true; $("search").hidden = false; $("bar").hidden = true;
+  const f = norm(filter);
+  const hit = (x) => !f || x.title.includes(f) || (x.r.groups || []).some((g) => g.items.some((i) => String(i.n).includes(f)));
+  const list = recipes.filter(hit);
+  if (!recipes.length) { $("main").innerHTML = '<div class="msg">אין עדיין מתכונים 🍳<br>שלחו לבוט מתכון כתוב או צילום שלו.</div>'; return; }
+  let html = "";
+  for (const c of RECIPE_CATS) {
+    const rs = list.filter((x) => (RECIPE_CATS.some((k) => k.id === x.cat) ? x.cat : "other") === c.id).sort((a, b) => a.title.localeCompare(b.title, "he"));
+    if (!rs.length) continue;
+    html += `<section class="cat"><h2>${c.icon} ${c.name}</h2>`;
+    for (const x of rs) html += `<button class="rec" data-id="${esc(x.id)}">${esc(x.title)}<small>${esc([x.r.serves, timesLine(x.r)].filter(Boolean).join(" · "))}</small></button>`;
+    html += "</section>";
+  }
+  $("main").innerHTML = html || `<div class="msg">לא נמצא מתכון עם "${esc(f)}"</div>`;
+}
+
+function renderRecipe() {
+  const x = recipes.find((y) => y.id === current);
+  $("back").hidden = false; $("search").hidden = true;
+  if (!x) { $("title").textContent = ""; $("bar").hidden = true; $("main").innerHTML = '<div class="msg">המתכון לא נמצא (אולי נמחק).</div>'; return; }
+  const r = x.r;
+  document.title = "📖 " + r.title;
+  $("title").textContent = r.title; $("bar").hidden = false;
+  const meta = [catName(r.cat), r.serves && "🍽️ " + scaleServes(r.serves, factor), timesLine(r) && "⏱️ " + timesLine(r)].filter(Boolean);
+  let html = `<div class="meta">${meta.map(esc).join("<br>")}</div>`;
+  html += '<div class="scale"><span>כמות:</span>' + [0.5, 1, 2, 3].map((f) => `<button data-f="${f}" class="${f === factor ? "on" : ""}">${f === 0.5 ? "½" : "×" + f}</button>`).join("") + "</div>";
+  html += '<section class="card"><h2>🛒 רכיבים</h2>';
+  (r.groups || []).forEach((g, gi) => {
+    if (g.title) html += `<h3>${esc(g.title)}</h3>`;
+    g.items.forEach((it, ii) => {
+      const id = `i${gi}.${ii}`, q = scaleQty(it.q, factor);
+      html += `<div class="ing${ticks.has(id) ? " done" : ""}" data-t="${id}"><span class="box">${ticks.has(id) ? "✓" : ""}</span><span class="t">${q || it.u ? `<span class="q">${esc([q, it.u].filter(Boolean).join(" "))}</span> ` : ""}${esc(it.n)}${it.note ? ` <span class="note">(${esc(it.note)})</span>` : ""}</span></div>`;
+    });
+  });
+  html += "</section>";
+  if ((r.steps || []).length) {
+    html += '<section class="card"><h2>👩‍🍳 אופן ההכנה</h2>';
+    let n = 0;
+    r.steps.forEach((s, si) => {
+      if (s.title) html += `<h3>${esc(s.title)}</h3>`;
+      html += `<ol start="${n + 1}">` + s.items.map((t, ti) => { n++; const id = `s${si}.${ti}`; return `<li data-t="${id}" class="${ticks.has(id) ? "done" : ""}">${esc(t)}</li>`; }).join("") + "</ol>";
+    });
+    html += "</section>";
+  }
+  if (r.notes?.length) html += `<section class="card"><h2>💡 הערות</h2><ul class="notes">${r.notes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>`;
+  if (r.source) html += `<div class="src">מקור: ${/^https?:\/\//.test(r.source) ? `<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)}</div>`;
+  $("main").innerHTML = html;
+}
+
+$("main").addEventListener("click", (e) => {
+  const rec = e.target.closest(".rec"); if (rec) { go(rec.dataset.id); return; }
+  const sb = e.target.closest(".scale button"); if (sb) { factor = Number(sb.dataset.f); renderRecipe(); return; }
+  const t = e.target.closest("[data-t]"); if (t) { const id = t.dataset.t; ticks.has(id) ? ticks.delete(id) : ticks.add(id); renderRecipe(); }
+});
+$("back").onclick = () => go(null);
+$("search").oninput = (e) => { filter = e.target.value; renderList(); };
+
+$("copy").onclick = async () => {
+  const x = recipes.find((y) => y.id === current); if (!x) return;
+  const t = waText(x.r, factor);
+  try { await navigator.clipboard.writeText(t); toast("הועתק. אפשר להדביק בוואטסאפ 📋"); }
+  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("הועתק 📋"); }
+};
+
+// --- add ingredients to the shopping list (same rules as the list page: merge an open row with the same name) ---
+let pick = [];
+$("shop").onclick = () => {
+  const x = recipes.find((y) => y.id === current); if (!x) return;
+  pick = [];
+  for (const g of x.r.groups || []) for (const it of g.items) {
+    const q = scaleQty(it.q, factor);
+    pick.push({ name: norm(it.n).slice(0, 80), qty: [q, it.u].filter(Boolean).join(" ").slice(0, 30), cat: it.c || guessCat(it.n), on: true });
+  }
+  $("shopList").innerHTML = pick.map((p, i) => `<div class="ing" data-p="${i}"><span class="box">✓</span><span class="t">${p.qty ? `<span class="q">${esc(p.qty)}</span> ` : ""}${esc(p.name)}</span></div>`).join("");
+  [...$("shopList").children].forEach((el) => el.classList.add("done"));
+  updShop(); $("sheet").hidden = false;
+};
+function updShop() { const n = pick.filter((p) => p.on).length; $("shopAdd").disabled = !n; $("shopAdd").textContent = n ? `➕ הוסף ${n}` : "➕ בחרו רכיבים"; }
+$("shopList").addEventListener("click", (e) => {
+  const el = e.target.closest("[data-p]"); if (!el) return;
+  const p = pick[el.dataset.p]; p.on = !p.on;
+  el.classList.toggle("done", p.on); el.querySelector(".box").textContent = p.on ? "✓" : ""; updShop();
+});
+$("shopCancel").onclick = () => { $("sheet").hidden = true; };
+$("sheet").onclick = (e) => { if (e.target === $("sheet")) $("sheet").hidden = true; };
+$("shopAdd").onclick = async () => {
+  const chosen = pick.filter((p) => p.on);
+  try {
+    for (const p of chosen) {
+      const ex = items.find((i) => (i.list || "shopping") === "shopping" && !i.done && norm(i.name) === p.name);
+      if (ex) await fs.updateDoc(fs.doc(itemCol, ex.id), { qty: addQty(ex.qty, p.qty), ts: Date.now() });
+      else await fs.addDoc(itemCol, { name: p.name, cat: p.cat, list: "shopping", qty: p.qty && p.qty !== "1" ? p.qty : "", done: false, by: me, ts: Date.now(), doneAt: 0 });
+    }
+    $("sheet").hidden = true; toast(`נוספו ${chosen.length} רכיבים לרשימת הקניות 🛒`);
+  } catch { toast("ההוספה נכשלה. נסו שוב."); }
+};
+
+fs.onSnapshot(itemCol, (s) => { items = s.docs.map((d) => ({ id: d.id, ...d.data() })); });
+fs.onSnapshot(recCol, (s) => {
+  recipes = s.docs.map((d) => { const v = d.data(); let r = {}; try { r = JSON.parse(v.data || "{}"); } catch {} return { id: d.id, title: v.title || r.title || "", cat: v.cat || r.cat || "other", r }; });
+  render();
+}, () => { $("main").innerHTML = '<div class="msg">אין גישה לספר המתכונים.<br>ייתכן שכללי האבטחה עוד לא עודכנו.</div>'; });
+</script>
+</body>
+</html>

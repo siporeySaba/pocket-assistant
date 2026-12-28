@@ -117,7 +117,7 @@ function uid(): string {
 type Entry = { masechet: string; daf: string; status?: string; timestamp?: string; note?: string };
 const progressPath = () => `${docsRoot()}/users/${uid()}/progress`;
 const enc = (id: string) => encodeURIComponent(id);
-async function progress(): Promise<Entry[]> {
+export async function progress(): Promise<Entry[]> {
   const out: Entry[] = [];
   let pageToken = "";
   do {
