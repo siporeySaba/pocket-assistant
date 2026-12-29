@@ -38,15 +38,26 @@ service cloud.firestore {
           && request.resource.data.done is bool;
       }
 
-      // Recipes: the full recipe is one JSON string in data (parsed by the page and the bot).
+      // Recipes: the full recipe is one JSON string in data (parsed by the page and the bot),
+      // img = a small photo for the cards (data URL). recipes/_book holds the book's name.
       match /recipes/{id} {
         allow read: if okKey(key) && famExists(key);
         allow delete: if okKey(key) && famExists(key);
         allow create, update: if okKey(key) && famExists(key)
-          && request.resource.data.keys().hasOnly(['title', 'cat', 'data', 'by', 'ts', 'updated'])
+          && request.resource.data.keys().hasOnly(['title', 'cat', 'data', 'by', 'ts', 'updated', 'img'])
           && smallStr(request.resource.data.title, 100)
           && smallStr(request.resource.data.cat, 30)
-          && smallStr(request.resource.data.data, 40000);
+          && smallStr(request.resource.data.data, 40000)
+          && (!('img' in request.resource.data) || smallStr(request.resource.data.img, 60000));
+      }
+
+      // The full-size photo of a recipe (same id), loaded only when the recipe is opened.
+      match /recipePics/{id} {
+        allow read: if okKey(key) && famExists(key);
+        allow delete: if okKey(key) && famExists(key);
+        allow create, update: if okKey(key) && famExists(key)
+          && request.resource.data.keys().hasOnly(['d', 'ts'])
+          && smallStr(request.resource.data.d, 900000);
       }
     }
   }

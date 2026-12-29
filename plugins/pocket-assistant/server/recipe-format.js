@@ -4,7 +4,31 @@
 // Recipe shape (stored as JSON in f/{key}/recipes/{id}.data):
 // { title, cat, serves?: "12 פנקייקים", times?: { prep?, cook?, rest?, total? } (free text, e.g. "20 דקות"),
 //   temp?: "180°", groups: [{ title?, items: [{ q?: "1 1/2", u?: "כוס", n: "קמח", note?: "מנופה", c?: shopping cat id }] }],
-//   steps: [{ title?, items: ["..."] }], notes?: ["..."], source?: "..." }
+//   steps: [{ title?, items: ["..."] }], notes?: ["..."], source?: "..." ,
+//   meals?: ["breakfast", ...] (MEALS ids), kind?: "dairy"|"meat"|"parve", level?: "easy"|"medium"|"hard",
+//   tags?: ["מהיר", ...], fav?: true, made?: 3, lastMade?: ms }
+// A photo, when there is one, is not in data: a small one in the doc's img field, the full one in recipePics/{id}.
+// The doc recipes/_book holds the book's own name (title); ids starting with "_" are not recipes.
+
+export const MEALS = [
+  { id: "breakfast", name: "בוקר", icon: "☀️" },
+  { id: "lunch", name: "צהריים", icon: "🍲" },
+  { id: "dinner", name: "ערב", icon: "🌙" },
+  { id: "shabbat", name: "שבת וחג", icon: "🕯️" },
+  { id: "box", name: "ארוחת עשר", icon: "🎒" },
+  { id: "snack", name: "נשנוש", icon: "🍿" },
+];
+export const KINDS = [
+  { id: "dairy", name: "חלבי", icon: "🥛" },
+  { id: "meat", name: "בשרי", icon: "🥩" },
+  { id: "parve", name: "פרווה", icon: "🌿" },
+];
+export const LEVELS = [
+  { id: "easy", name: "קל" },
+  { id: "medium", name: "בינוני" },
+  { id: "hard", name: "מאתגר" },
+];
+const ids = (a) => a.map((x) => x.id);
 
 export const RECIPE_CATS = [
   { id: "breakfast", name: "ארוחת בוקר", icon: "🥞" },
@@ -140,5 +164,77 @@ export function cleanRecipe(r, shopCats = []) {
   const notes = (Array.isArray(r.notes) ? r.notes : []).map((t) => s(t, 500)).filter(Boolean).slice(0, 20);
   if (notes.length) out.notes = notes;
   if (s(r.source, 300)) out.source = s(r.source, 300);
+  const meals = [...new Set(Array.isArray(r.meals) ? r.meals : [])].filter((m) => ids(MEALS).includes(m));
+  if (meals.length) out.meals = meals;
+  if (ids(KINDS).includes(r.kind)) out.kind = r.kind;
+  if (ids(LEVELS).includes(r.level)) out.level = r.level;
+  const tags = [...new Set((Array.isArray(r.tags) ? r.tags : []).map((t) => s(t, 30).replace(/^#/, "")).filter(Boolean))].slice(0, 12);
+  if (tags.length) out.tags = tags;
+  if (r.fav === true) out.fav = true;
+  if (Number.isFinite(r.made) && r.made > 0) out.made = Math.min(Math.round(r.made), 9999);
+  if (Number.isFinite(r.lastMade) && r.lastMade > 0) out.lastMade = Math.round(r.lastMade);
   return out;
+}
+
+// --- time text -> minutes ("20 דקות", "שעה וחצי", "1:30", "חצי שעה", "45-50 דק'") ---
+const HEB_NUM = { אחת: 1, אחד: 1, שתי: 2, שתיים: 2, שניים: 2, שלוש: 3, שלושה: 3, ארבע: 4, ארבעה: 4, חמש: 5, חמישה: 5, עשר: 10, עשרה: 10, עשרים: 20, שלושים: 30, ארבעים: 40, חמישים: 50 };
+export function parseMin(t) {
+  if (t === undefined || t === null) return null;
+  let s = String(t).trim();
+  if (!s) return null;
+  let m = s.match(/^(\d+):(\d{2})\b/);
+  if (m) return Number(m[1]) * 60 + Number(m[2]);
+  s = s.replace(/(\d+(?:[.,]\d+)?)\s*[-–]\s*(\d+(?:[.,]\d+)?)/g, "$2"); // ranges: the longer end
+  for (const [w, n] of Object.entries(HEB_NUM)) s = s.replace(new RegExp(`(^|\\s)${w}(?=\\s)`, "g"), `$1${n}`);
+  let min = 0, hit = false;
+  const add = (v) => { min += v; hit = true; };
+  s = s.replace(/רבע\s*שעה/g, () => (add(15), " "));
+  s = s.replace(/חצי\s*שעה/g, () => (add(30), " "));
+  s = s.replace(/שעתיים(\s*וחצי)?/g, (_, h) => (add(h ? 150 : 120), " "));
+  s = s.replace(/(\d+(?:[.,]\d+)?)?\s*(?:שעות|שעה|ש['׳]|hours?|h\b)(\s*ו?-?\s*(?:חצי|רבע))?/gi, (_, n, x) => {
+    add(Math.round((n ? Number(n.replace(",", ".")) : 1) * 60 + (x ? (x.includes("חצי") ? 30 : 15) : 0))); return " ";
+  });
+  s = s.replace(/(\d+(?:[.,]\d+)?)\s*(?:דקות|דקה|דק['׳]?|min\w*|m\b)/gi, (_, n) => (add(Math.round(Number(n.replace(",", ".")))), " "));
+  if (!hit && /^\d+$/.test(s.trim())) return Number(s.trim());
+  return hit && min > 0 ? min : null;
+}
+// Total minutes of a recipe: the stated total, else prep + cook + rest.
+export function totalMin(r) {
+  const t = r?.times || {};
+  const tot = parseMin(t.total);
+  if (tot) return tot;
+  const parts = ["prep", "cook", "rest"].map((k) => parseMin(t[k])).filter((x) => x);
+  return parts.length ? parts.reduce((a, b) => a + b, 0) : null;
+}
+export function fmtMin(m) {
+  if (!m) return "";
+  if (m < 60) return `${m} דק׳`;
+  const h = Math.floor(m / 60), r = m % 60;
+  const hs = h === 1 ? "שעה" : h === 2 ? "שעתיים" : `${h} שעות`;
+  if (!r) return hs;
+  if (r === 30) return `${hs} וחצי`;
+  if (r === 15) return `${hs} ורבע`;
+  return `${hs} ו-${r} דק׳`;
+}
+
+// --- one ingredient line of free text -> { q, u, n, note } (the editor on the page) ---
+const UNITS = ["כוסות", "כוס", "כפות", "כף", "כפיות", "כפית", "גרם", "גר׳", "גר'", "ג׳", "ג'", 'ק"ג', "ק״ג", "קילו", 'מ"ל', "מ״ל", "ליטר", "ליטרים",
+  "יח׳", "יח'", "יחידות", "יחידה", "שקיות", "שקית", "חבילות", "חבילה", "קופסאות", "קופסה", "קופסת", "פחיות", "פחית", "צרור", "צרורות",
+  "שיני", "שן", "שיניים", "קורט", "ראשי", "ראש", "פרוסות", "פרוסה", "מקלות", "מקל", "חופן", "חופנים", "קוביות", "קוביה", "גביע", "גביעים",
+  "מכל", "בקבוק", "ענפי", "ענף", "עלי", "תבנית", "תבניות", "מנות", "מנה", "kg", "g", "ml"];
+const QTY = "(?:\\d+\\s+\\d+\\s*\\/\\s*\\d+|\\d+\\s*\\/\\s*\\d+|\\d+(?:[.,]\\d+)?\\s*[½⅓⅔¼¾⅛⅕]?|[½⅓⅔¼¾⅛⅕])";
+const QTY_RE = new RegExp(`^(${QTY}(?:\\s*[-–]\\s*${QTY})?)(?=\\s|$|[^\\d./,])\\s*`);
+export function parseIngLine(line) {
+  let s = String(line ?? "").trim().replace(/^[•\-*·▪◦]+\s*/, "").replace(/\s+/g, " ");
+  if (!s) return null;
+  const o = {};
+  const nm = s.match(/\s*\(([^()]*)\)\s*$/);
+  if (nm) { if (nm[1].trim()) o.note = nm[1].trim(); s = s.slice(0, nm.index).trim(); }
+  const qm = s.match(QTY_RE);
+  if (qm) { o.q = qm[1].replace(/\s*\/\s*/g, "/").replace(/\s*([-–])\s*/, "-").trim(); s = s.slice(qm[0].length); }
+  const first = s.split(" ")[0];
+  if (s.includes(" ") && UNITS.includes(first)) { o.u = first; s = s.slice(first.length).trim(); }
+  o.n = s.trim();
+  if (!o.n) { if (o.u) { o.n = o.u; delete o.u; } else return null; }
+  return { ...(o.q && { q: o.q }), ...(o.u && { u: o.u }), n: o.n, ...(o.note && { note: o.note }) };
 }

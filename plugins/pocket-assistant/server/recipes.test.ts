@@ -2,7 +2,7 @@
 import { test, expect } from "bun:test";
 import { readFileSync } from "fs";
 import { join } from "path";
-import { parseQty, scaleQty, scaleServes, waText, cleanRecipe } from "./recipe-format.js";
+import { parseQty, scaleQty, scaleServes, waText, cleanRecipe, parseMin, totalMin, fmtMin, parseIngLine, ingLine } from "./recipe-format.js";
 import { recipeTool, type RecipeDeps } from "./recipes";
 
 test("page and server copies of the format module are identical", () => {
@@ -59,13 +59,13 @@ function fake(): RecipeDeps & { db: Map<string, any> } {
   return {
     db, shopCats: ["dry", "dairy"],
     cfg: () => ({ LIST_URL: "https://x.test/pa/list/", FAMILY_KEY: "K".repeat(32) }),
-    fsReq: async (path, init: any = {}) => {
+    fsReq: async (path, init: any = {}, query = "") => {
       const m = init.method ?? "GET";
       if (path === "/recipes" && m === "POST") { const id = "r" + ++n; db.set(id, JSON.parse(init.body).fields); return { name: `x/recipes/${id}` }; }
       if (path === "/recipes") return { documents: [...db].map(([id, fields]) => ({ name: `x/recipes/${id}`, fields })) };
       const id = path.split("/").pop()!;
       if (!db.has(id)) throw new Error("Firestore 404: not found");
-      if (m === "PATCH") { db.set(id, JSON.parse(init.body).fields); return {}; }
+      if (m === "PATCH") { db.set(id, query.includes("updateMask") ? { ...db.get(id), ...JSON.parse(init.body).fields } : JSON.parse(init.body).fields); return {}; }
       if (m === "DELETE") { db.delete(id); return {}; }
       return { name: `x/recipes/${id}`, fields: db.get(id) };
     },
@@ -90,4 +90,62 @@ test("save, duplicate, list, get scaled, update, delete", async () => {
   expect(await recipeTool("recipe_delete", { id: "r1" }, d)).toContain("נמחק: פנקייק אמריקאי");
   expect(d.db.size).toBe(0);
   await expect(recipeTool("recipe_get", { id: "../items" }, d)).rejects.toThrow();
+});
+
+test("time text to minutes", () => {
+  expect(parseMin("20 דקות")).toBe(20);
+  expect(parseMin("45-50 דק'")).toBe(50);
+  expect(parseMin("שעה")).toBe(60);
+  expect(parseMin("שעה וחצי")).toBe(90);
+  expect(parseMin("חצי שעה")).toBe(30);
+  expect(parseMin("רבע שעה")).toBe(15);
+  expect(parseMin("שעתיים")).toBe(120);
+  expect(parseMin("שעה ו-20 דקות")).toBe(80);
+  expect(parseMin("1:30")).toBe(90);
+  expect(parseMin("3 שעות")).toBe(180);
+  expect(parseMin("שלוש שעות")).toBe(180);
+  expect(parseMin("לילה במקרר")).toBeNull();
+  expect(totalMin({ times: { prep: "10 דקות", cook: "15 דקות" } })).toBe(25);
+  expect(totalMin({ times: { prep: "10 דקות", total: "שעה" } })).toBe(60);
+  expect(totalMin({})).toBeNull();
+  expect(fmtMin(25)).toBe("25 דק׳");
+  expect(fmtMin(90)).toBe("שעה וחצי");
+  expect(fmtMin(140)).toBe("שעתיים ו-20 דק׳");
+});
+
+test("ingredient lines from the page editor", () => {
+  expect(parseIngLine("2 כוסות קמח")).toEqual({ q: "2", u: "כוסות", n: "קמח" });
+  expect(parseIngLine("1 1/2 כוס סוכר (חום)")).toEqual({ q: "1 1/2", u: "כוס", n: "סוכר", note: "חום" });
+  expect(parseIngLine("½ כפית מלח")).toEqual({ q: "½", u: "כפית", n: "מלח" });
+  expect(parseIngLine("2-3 שיני שום")).toEqual({ q: "2-3", u: "שיני", n: "שום" });
+  expect(parseIngLine("• מלח (קורט)")).toEqual({ n: "מלח", note: "קורט" });
+  expect(parseIngLine("3 ביצים")).toEqual({ q: "3", n: "ביצים" });
+  expect(parseIngLine('200 גרם שוקולד מריר 70%')).toEqual({ q: "200", u: "גרם", n: "שוקולד מריר 70%" });
+  expect(parseIngLine("   ")).toBeNull();
+  for (const it of PANCAKE.groups[0].items) { const { c, ...rest } = it as any; expect(parseIngLine(ingLine(it))).toEqual({ ...rest, ...(rest.q && { q: scaleQty(rest.q, 1) }) }); }
+});
+
+test("meals, kind, level, tags and family marks are kept", () => {
+  const r: any = cleanRecipe({ ...PANCAKE, meals: ["breakfast", "x", "breakfast", "snack"], kind: "dairy", level: "nope", tags: ["#מהיר", "", "מהיר", "לילדים"], fav: true, made: 2.4, lastMade: 1700000000000 });
+  expect(r.meals).toEqual(["breakfast", "snack"]);
+  expect(r.kind).toBe("dairy"); expect(r.level).toBeUndefined();
+  expect(r.tags).toEqual(["מהיר", "לילדים"]);
+  expect(r.fav).toBe(true); expect(r.made).toBe(2); expect(r.lastMade).toBe(1700000000000);
+});
+
+test("bot update keeps the photo, favourite and cooked count; _book is not a recipe", async () => {
+  const d = fake();
+  await recipeTool("recipe_save", { recipe: PANCAKE }, d);
+  d.db.set("_book", { title: { stringValue: "המטבח שלנו" }, cat: { stringValue: "_" }, data: { stringValue: "{}" } });
+  const f = d.db.get("r1");
+  f.img = { stringValue: "data:image/jpeg;base64,xx" };
+  f.data = { stringValue: JSON.stringify({ ...JSON.parse(f.data.stringValue), fav: true, made: 3 }) };
+  await recipeTool("recipe_save", { id: "r1", recipe: { ...PANCAKE, meals: ["breakfast"] } }, d);
+  const after = d.db.get("r1");
+  expect(after.img.stringValue).toContain("base64");
+  const r = JSON.parse(after.data.stringValue);
+  expect(r.fav).toBe(true); expect(r.made).toBe(3); expect(r.meals).toEqual(["breakfast"]);
+  const list = await recipeTool("recipe_list", {}, d);
+  expect(list).not.toContain("המטבח שלנו");
+  await expect(recipeTool("recipe_save", { recipe: { ...PANCAKE, title: "המטבח שלנו" } }, d)).resolves.toContain("נשמר");
 });

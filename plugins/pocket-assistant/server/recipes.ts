@@ -1,6 +1,6 @@
 // Family recipe book: tools for the bot. Recipes live next to the shopping list, in f/{key}/recipes/{id},
 // as one JSON string (data) + title/cat for listing. The page is docs/recipes (same family link key).
-import { RECIPE_CATS, RECIPE_CAT_IDS, catName, cleanRecipe, waText } from "./recipe-format.js";
+import { RECIPE_CATS, RECIPE_CAT_IDS, MEALS, KINDS, LEVELS, catName, cleanRecipe, waText } from "./recipe-format.js";
 
 export type RecipeDeps = {
   fsReq: (path: string, init?: RequestInit, query?: string) => Promise<any>;
@@ -32,6 +32,10 @@ const RECIPE = {
     steps: { type: "array", description: "Preparation steps, grouped like the ingredients when the recipe does so. Each step a short clear sentence.", items: { type: "object", properties: { title: { type: "string" }, items: { type: "array", items: { type: "string" } } }, required: ["items"] } },
     notes: { type: "array", items: { type: "string" }, description: "Tips, storage, variations from the source" },
     source: { type: "string", description: "Where it came from: a link, a book, 'סבתא רחל'..." },
+    meals: { type: "array", items: { type: "string", enum: MEALS.map((m) => m.id) }, description: "Which meals it suits (you may judge this): " + MEALS.map((m) => `${m.id}=${m.name}`).join(", ") },
+    kind: { type: "string", enum: KINDS.map((k) => k.id), description: "Kashrut by the ingredients: dairy=חלבי (milk, butter, cheese, cream), meat=בשרי (meat, chicken), parve=פרווה (neither). Leave out if unsure." },
+    level: { type: "string", enum: LEVELS.map((l) => l.id), description: "easy / medium / hard, by how much work it is" },
+    tags: { type: "array", items: { type: "string" }, description: "A few short tags, only if clear: 'מהיר', 'צמחוני', 'טבעוני', 'ללא גלוטן', 'לילדים', 'לאירוח'" },
   },
 };
 
@@ -75,6 +79,7 @@ async function rows(d: RecipeDeps): Promise<Row[]> {
     const r = await d.fsReq("/recipes", {}, `&pageSize=300&mask.fieldPaths=title&mask.fieldPaths=cat&mask.fieldPaths=ts${token ? "&pageToken=" + token : ""}`);
     for (const doc of r?.documents ?? []) {
       const f = doc.fields ?? {};
+      if (doc.name.split("/").pop().startsWith("_")) continue; // _book = the book's settings, not a recipe
       out.push({ id: doc.name.split("/").pop(), title: fsStr(f.title), cat: fsStr(f.cat) || "other", ts: fsNum(f.ts) });
     }
     token = r?.nextPageToken ?? "";
@@ -82,9 +87,15 @@ async function rows(d: RecipeDeps): Promise<Row[]> {
   return out;
 }
 
+// The name the family gave the book on the page (recipes/_book), for the bot's messages.
+async function bookName(d: RecipeDeps) {
+  const doc = await d.fsReq("/recipes/_book", {}, "&mask.fieldPaths=title").catch(() => null);
+  return fsStr(doc?.fields?.title) || "ספר המתכונים";
+}
+
 async function load(d: RecipeDeps, id: string) {
   if (!/^[\w-]{1,100}$/.test(id)) throw new Error("מזהה מתכון לא תקין");
-  const doc = await d.fsReq(`/recipes/${id}`).catch((e: any) => { if (String(e?.message).includes("404")) throw new Error("המתכון לא נמצא"); throw e; });
+  const doc = await d.fsReq(`/recipes/${id}`, {}, "&mask.fieldPaths=data&mask.fieldPaths=by&mask.fieldPaths=ts").catch((e: any) => { if (String(e?.message).includes("404")) throw new Error("המתכון לא נמצא"); throw e; });
   const f = doc.fields ?? {};
   return { id, recipe: JSON.parse(fsStr(f.data) || "{}"), by: fsStr(f.by), ts: fsNum(f.ts) };
 }
@@ -103,22 +114,26 @@ async function findOne(d: RecipeDeps, a: any) {
 
 export async function recipeTool(name: string, a: any, d: RecipeDeps): Promise<string> {
   if (name === "recipe_save") {
-    const r = cleanRecipe(a?.recipe, d.shopCats);
+    let id = a?.id ? String(a.id) : "";
+    const old = id ? await load(d, id) : null;
+    // the family's own marks from the page stay unless the bot sets them
+    const keep = Object.fromEntries(["fav", "made", "lastMade"].filter((k) => old?.recipe?.[k] !== undefined && a?.recipe?.[k] === undefined).map((k) => [k, old!.recipe[k]]));
+    const r = cleanRecipe({ ...a?.recipe, ...keep }, d.shopCats);
     const fields = (extra: Record<string, any>) => ({
       title: { stringValue: r.title }, cat: { stringValue: r.cat }, data: { stringValue: JSON.stringify(r) },
       updated: { integerValue: String(Date.now()) }, ...extra,
     });
-    let id = a?.id ? String(a.id) : "";
-    if (id) {
-      const old = await load(d, id);
-      await d.fsReq(`/recipes/${id}`, { method: "PATCH", body: JSON.stringify({ fields: fields({ by: { stringValue: old.by }, ts: { integerValue: String(old.ts || Date.now()) } }) }) });
+    if (old) {
+      // updateMask: the photo (img) and anything else on the doc stay as they are
+      await d.fsReq(`/recipes/${id}`, { method: "PATCH", body: JSON.stringify({ fields: fields({ by: { stringValue: old.by }, ts: { integerValue: String(old.ts || Date.now()) } }) }) },
+        ["title", "cat", "data", "updated", "by", "ts"].map((k) => "&updateMask.fieldPaths=" + k).join(""));
     } else {
       const same = (await rows(d)).find((x) => norm(x.title) === norm(r.title));
       if (same) throw new Error(`כבר יש מתכון בשם "${r.title}" (id ${same.id}). שאל את המשתמש: לעדכן אותו (recipe_save עם id) או לשמור בשם אחר.`);
       const doc = await d.fsReq("/recipes", { method: "POST", body: JSON.stringify({ fields: fields({ by: { stringValue: norm(a?.by).slice(0, 40) }, ts: { integerValue: String(Date.now()) } }) }) });
       id = doc.name.split("/").pop();
     }
-    return `${a?.id ? "עודכן" : "נשמר"}: ${r.title} (${catName(r.cat)})\nקישור: ${pageUrl(d, id)}\n---WHATSAPP---\n${waText(r)}`;
+    return `${a?.id ? "עודכן" : "נשמר"}: ${r.title} (${catName(r.cat)})\nשם הספר: ${await bookName(d)}\nקישור: ${pageUrl(d, id)}\n---WHATSAPP---\n${waText(r)}`;
   }
   if (name === "recipe_list") {
     const q = norm(a?.query);
@@ -151,6 +166,7 @@ export async function recipeTool(name: string, a: any, d: RecipeDeps): Promise<s
   if (name === "recipe_delete") {
     const x = await load(d, String(a?.id ?? ""));
     await d.fsReq(`/recipes/${x.id}`, { method: "DELETE" });
+    await d.fsReq(`/recipePics/${x.id}`, { method: "DELETE" }).catch(() => {});
     return `נמחק: ${x.recipe.title ?? x.id}`;
   }
   throw new Error(`unknown tool ${name}`);

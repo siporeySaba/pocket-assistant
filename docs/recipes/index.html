@@ -3,227 +3,724 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#b4532a">
+<meta name="theme-color" content="#faf5ee">
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <title>ספר המתכונים</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700;900&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-  :root { --bg:#f7f2ec; --card:#fff; --ink:#24201d; --mute:#76695f; --line:#eadfd4; --accent:#b4532a; --accent2:#f8e9e0; --sel:#f3d9ca; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#171412; --card:#221d1a; --ink:#efe8e2; --mute:#a99b90; --line:#352c27; --accent:#e58a5c; --accent2:#3a2a21; --sel:#4a3326; } }
+  :root {
+    --bg:#faf5ee; --paper:#fffdf9; --ink:#2b2420; --mute:#8b7c70; --line:#eee4d8; --soft:#f4ece1;
+    --accent:#c4552c; --accent-ink:#fff; --accent-soft:#fbe8dd; --olive:#5f7a3a; --gold:#e3a33b;
+    --shadow:0 1px 2px rgba(60,40,20,.06), 0 8px 24px rgba(60,40,20,.08);
+    --r:20px; --serif:"Frank Ruhl Libre", Georgia, serif; --sans:"Rubik", system-ui, "Segoe UI", Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#161210; --paper:#211b18; --ink:#f1e9e2; --mute:#a89a8e; --line:#342b26; --soft:#2a221e;
+      --accent:#ec8a5e; --accent-ink:#1d1410; --accent-soft:#3b281f; --olive:#9bb873; --shadow:0 1px 2px rgba(0,0,0,.3), 0 8px 24px rgba(0,0,0,.35); }
+  }
   * { box-sizing:border-box; }
-  body { margin:0; font-family: system-ui, "Segoe UI", Arial, sans-serif; background:var(--bg); color:var(--ink); font-size:17px; line-height:1.5; -webkit-tap-highlight-color:transparent; }
-  button, input { font-family:inherit; }
-  header { position:sticky; top:0; z-index:5; background:var(--accent); color:#fff; padding:12px 14px 10px; padding-top:calc(12px + env(safe-area-inset-top)); }
-  header h1 { margin:0; font-size:20px; display:flex; align-items:center; gap:10px; }
-  header h1 span { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-  .back { border:0; background:rgba(255,255,255,.2); color:#fff; border-radius:10px; padding:6px 12px; font-size:16px; }
-  .search { width:100%; margin-top:10px; border:0; border-radius:12px; padding:11px 14px; font-size:16px; }
-  main { padding:12px 12px 120px; max-width:680px; margin:0 auto; }
-  .cat { background:var(--card); border:1px solid var(--line); border-radius:16px; margin:10px 0; overflow:hidden; }
-  .cat h2 { margin:0; font-size:15px; color:var(--mute); padding:10px 14px 4px; font-weight:600; }
-  .rec { display:block; width:100%; text-align:right; border:0; border-top:1px solid var(--line); background:none; color:var(--ink); padding:13px 14px; font-size:17px; }
-  .cat h2 + .rec { border-top:0; }
-  .rec small { display:block; color:var(--mute); font-size:13px; }
-  .msg { text-align:center; color:var(--mute); padding:48px 16px; line-height:1.7; }
-  .meta { color:var(--mute); font-size:15px; margin:2px 0 10px; }
-  .scale { display:flex; gap:6px; align-items:center; margin:10px 0 4px; flex-wrap:wrap; }
-  .scale span { color:var(--mute); font-size:15px; margin-inline-end:4px; }
-  .scale button { border:1px solid var(--line); background:var(--card); color:var(--ink); border-radius:10px; padding:7px 13px; font-size:16px; }
-  .scale button.on { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:700; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:16px; margin:12px 0; padding:4px 0 6px; }
-  .card h2 { margin:0; font-size:17px; padding:10px 14px 4px; }
-  .card h3 { margin:0; font-size:14px; color:var(--accent); padding:10px 14px 2px; font-weight:700; }
-  .ing { display:flex; gap:12px; align-items:flex-start; padding:9px 14px; cursor:pointer; }
-  .box { width:22px; height:22px; flex:none; margin-top:2px; border:2px solid var(--accent); border-radius:7px; display:grid; place-items:center; font-size:14px; color:#fff; }
-  .ing.done .box { background:var(--accent); }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:var(--sans); background:var(--bg); color:var(--ink); font-size:16px; line-height:1.55; -webkit-tap-highlight-color:transparent; }
+  body.big { font-size:19px; }
+  button, input, select, textarea { font-family:inherit; font-size:inherit; color:inherit; }
+  button { cursor:pointer; }
+  [hidden] { display:none !important; }
+  .wrap { max-width:1120px; margin:0 auto; padding:0 16px; }
+
+  /* ---------- list ---------- */
+  .hero { position:relative; overflow:hidden; padding:calc(26px + env(safe-area-inset-top)) 0 22px;
+    background:radial-gradient(1200px 380px at 85% -40%, #f7d2b8 0%, transparent 60%), radial-gradient(900px 300px at 0% 0%, #f3e3c4 0%, transparent 55%); }
+  @media (prefers-color-scheme: dark) { .hero { background:radial-gradient(1200px 380px at 85% -40%, #4a2b1c 0%, transparent 60%), radial-gradient(900px 300px at 0% 0%, #3a2f1e 0%, transparent 55%); } }
+  .hero .deco { position:absolute; inset-inline-start:-8px; top:6px; font-size:84px; opacity:.13; transform:rotate(-12deg); pointer-events:none; }
+  .eyebrow { color:var(--accent); font-weight:600; font-size:13px; letter-spacing:.04em; }
+  .hero h1 { font-family:var(--serif); font-weight:900; font-size:clamp(34px, 8vw, 54px); line-height:1.05; margin:4px 0 6px; display:flex; align-items:center; gap:10px; }
+  .hero h1 button { border:0; background:none; font-size:18px; opacity:.45; padding:6px; }
+  .hero p { margin:0; color:var(--mute); }
+  .hero-actions { display:flex; gap:10px; margin-top:16px; flex-wrap:wrap; }
+  .btn { border:0; border-radius:14px; padding:11px 16px; font-weight:600; background:var(--paper); box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:7px; }
+  .btn.pri { background:var(--accent); color:var(--accent-ink); }
+  .btn.ghost { background:var(--soft); box-shadow:none; }
+  .btn:disabled { opacity:.45; }
+
+  .filters { position:sticky; top:0; z-index:6; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); padding:10px 0 8px; border-bottom:1px solid transparent; }
+  .filters.stuck { border-bottom-color:var(--line); }
+  .search { position:relative; }
+  .search input { width:100%; border:1px solid var(--line); background:var(--paper); border-radius:16px; padding:12px 44px 12px 14px; outline:0; box-shadow:var(--shadow); }
+  .search input:focus { border-color:var(--accent); }
+  .search span { position:absolute; inset-inline-start:15px; top:50%; transform:translateY(-50%); opacity:.5; }
+  .chips { display:flex; gap:8px; overflow-x:auto; padding:10px 2px 2px; scrollbar-width:none; }
+  .chips::-webkit-scrollbar { display:none; }
+  .chip { flex:none; border:1px solid var(--line); background:var(--paper); border-radius:999px; padding:7px 13px; font-size:14.5px; white-space:nowrap; display:inline-flex; gap:6px; align-items:center; }
+  .chip b { font-weight:500; color:var(--mute); font-size:12px; }
+  .chip.on { background:var(--ink); border-color:var(--ink); color:var(--bg); }
+  .chip.on b { color:inherit; opacity:.7; }
+  .chips.cats .chip.on { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .tools { display:flex; gap:8px; padding-top:10px; overflow-x:auto; scrollbar-width:none; align-items:center; }
+  .tools::-webkit-scrollbar { display:none; }
+  .pill { flex:none; border:1px solid var(--line); background:var(--soft); border-radius:12px; padding:7px 10px; font-size:14px; appearance:none; -webkit-appearance:none; }
+  select.pill { padding-inline-end:28px; background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%238b7c70' stroke-width='1.6'/%3E%3C/svg%3E") no-repeat left 10px center; }
+  select.pill.on { background-color:var(--accent-soft); }
+  .pill.on { background:var(--accent-soft); border-color:var(--accent); color:var(--accent); font-weight:600; }
+  .count { color:var(--mute); font-size:13.5px; margin:14px 2px 2px; display:flex; justify-content:space-between; align-items:center; }
+  .count button { border:0; background:none; color:var(--accent); font-size:13.5px; padding:0; }
+
+  .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(148px, 1fr)); gap:12px; padding:10px 0 120px; }
+  @media (min-width:700px) { .grid { grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:20px; } }
+  .rc { background:var(--paper); border-radius:var(--r); overflow:hidden; box-shadow:var(--shadow); cursor:pointer; display:flex; flex-direction:column; transition:transform .18s ease, box-shadow .18s ease; animation:pop .35s ease both; }
+  .rc:hover { transform:translateY(-3px); box-shadow:0 2px 4px rgba(60,40,20,.08), 0 16px 32px rgba(60,40,20,.12); }
+  .rc:active { transform:scale(.98); }
+  @keyframes pop { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  .ph { position:relative; aspect-ratio:4/3; background:linear-gradient(135deg, var(--g1), var(--g2)); display:grid; place-items:center; overflow:hidden; }
+  .ph::before { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.28) 1.5px, transparent 1.6px); background-size:16px 16px; opacity:.6; }
+  .ph img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .ph .emo { font-size:54px; margin-bottom:14px; filter:drop-shadow(0 6px 10px rgba(0,0,0,.15)); position:relative; }
+  .fav { position:absolute; top:8px; inset-inline-end:8px; width:34px; height:34px; border-radius:50%; border:0; background:rgba(255,255,255,.88); color:#c9b9ad; font-size:17px; display:grid; place-items:center; box-shadow:0 2px 8px rgba(0,0,0,.12); }
+  .fav.on { color:#e0465b; }
+  .fav.on { animation:beat .35s ease; }
+  @keyframes beat { 50% { transform:scale(1.25); } }
+  .badges { position:absolute; bottom:8px; inset-inline-start:8px; inset-inline-end:8px; display:flex; gap:5px; flex-wrap:wrap; }
+  .bdg { background:rgba(255,255,255,.92); color:#3b2f28; border-radius:999px; padding:2px 9px; font-size:12px; font-weight:600; }
+  .rc .bd { padding:11px 13px 13px; display:flex; flex-direction:column; gap:3px; flex:1; }
+  .rc h3 { margin:0; font-family:var(--serif); font-weight:700; font-size:18.5px; line-height:1.2; }
+  .rc .sub { color:var(--mute); font-size:13px; }
+  .rc .mls { margin-top:auto; padding-top:6px; font-size:12.5px; color:var(--mute); display:flex; gap:8px; flex-wrap:wrap; }
+  .empty { text-align:center; color:var(--mute); padding:56px 20px; grid-column:1/-1; line-height:1.8; }
+  .empty .big { font-size:54px; display:block; margin-bottom:6px; }
+
+  /* ---------- recipe ---------- */
+  .rh { position:relative; height:min(46vh, 380px); background:linear-gradient(135deg, var(--g1), var(--g2)); display:grid; place-items:center; overflow:hidden; }
+  .rh::before { content:""; position:absolute; inset:0; background-image:radial-gradient(rgba(255,255,255,.28) 2px, transparent 2.1px); background-size:22px 22px; }
+  .rh img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; }
+  .rh .emo { font-size:110px; position:relative; filter:drop-shadow(0 10px 18px rgba(0,0,0,.18)); }
+  .rh::after { content:""; position:absolute; inset:auto 0 0 0; height:40%; background:linear-gradient(transparent, rgba(0,0,0,.18)); }
+  .rtop { position:absolute; top:calc(12px + env(safe-area-inset-top)); inset-inline:12px; display:flex; gap:8px; z-index:2; }
+  .rtop .sp { flex:1; }
+  .ic { width:42px; height:42px; border-radius:50%; border:0; background:rgba(255,255,255,.92); color:#2b2420; font-size:18px; display:grid; place-items:center; box-shadow:0 2px 10px rgba(0,0,0,.15); }
+  .ic.on { color:#e0465b; }
+  .rb { position:relative; margin-top:-34px; z-index:3; padding-bottom:130px; }
+  .head { background:var(--paper); border-radius:26px; padding:20px 18px 16px; box-shadow:var(--shadow); }
+  .tagrow { display:flex; gap:6px; flex-wrap:wrap; }
+  .tg { background:var(--soft); border-radius:999px; padding:3px 10px; font-size:13px; color:var(--ink); }
+  .tg.cat { background:var(--accent-soft); color:var(--accent); font-weight:600; }
+  .tg.hash { background:none; border:1px dashed var(--line); color:var(--mute); }
+  .rt { font-family:var(--serif); font-weight:900; font-size:clamp(30px, 7vw, 44px); line-height:1.1; margin:10px 0 6px; }
+  .byline { color:var(--mute); font-size:13.5px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit, minmax(88px, 1fr)); gap:8px; margin-top:14px; }
+  .st { background:var(--soft); border-radius:14px; padding:9px 10px; text-align:center; }
+  .st small { display:block; color:var(--mute); font-size:12px; }
+  .st b { font-weight:600; font-size:15px; }
+  .cols { display:grid; gap:16px; margin-top:16px; }
+  @media (min-width:900px) { .cols { grid-template-columns:5fr 7fr; align-items:start; } .cols .ingp { position:sticky; top:14px; } }
+  .panel { background:var(--paper); border-radius:var(--r); box-shadow:var(--shadow); padding:16px 16px 12px; }
+  .panel h2 { font-family:var(--serif); font-weight:700; font-size:24px; margin:0; }
+  .ph-h { display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px; }
+  .seg { display:inline-flex; background:var(--soft); border-radius:12px; padding:3px; }
+  .seg button { border:0; background:none; border-radius:9px; padding:5px 11px; font-weight:600; font-size:14.5px; color:var(--mute); }
+  .seg button.on { background:var(--paper); color:var(--accent); box-shadow:0 1px 4px rgba(0,0,0,.1); }
+  .yield { color:var(--mute); font-size:14px; margin-bottom:4px; }
+  .grp { font-size:13px; font-weight:700; color:var(--accent); margin:12px 0 2px; letter-spacing:.02em; }
+  .ing { display:flex; gap:12px; align-items:flex-start; padding:8px 2px; border-bottom:1px dashed var(--line); cursor:pointer; }
+  .ing:last-child { border-bottom:0; }
+  .box { width:22px; height:22px; flex:none; margin-top:2px; border:2px solid var(--accent); border-radius:50%; display:grid; place-items:center; font-size:12px; color:var(--accent-ink); transition:background .15s; }
+  .ing.done .box, .ing.pick .box { background:var(--accent); }
   .ing.done .t { text-decoration:line-through; color:var(--mute); }
-  .ing.pick .box { background:var(--accent); }
   .ing.off .t { color:var(--mute); }
-  .q { font-weight:700; }
-  .note { color:var(--mute); font-size:14px; }
-  ol { margin:0; padding:4px 14px 6px 14px; padding-inline-start:38px; }
-  ol li { padding:7px 0; cursor:pointer; }
-  ol li.done { color:var(--mute); text-decoration:line-through; }
-  .notes { padding:4px 14px 8px; margin:0; padding-inline-start:32px; }
-  .src { color:var(--mute); font-size:14px; padding:0 4px; word-break:break-all; }
-  .bar { position:fixed; bottom:0; inset-inline:0; background:var(--card); border-top:1px solid var(--line); padding:12px 16px calc(12px + env(safe-area-inset-bottom)); display:flex; gap:10px; justify-content:center; }
-  .bar[hidden] { display:none; }
-  .bar button { border:0; border-radius:12px; padding:12px 16px; font-size:16px; background:var(--accent2); color:var(--accent); font-weight:600; }
-  .bar button.go { background:var(--accent); color:#fff; }
-  .bar button:disabled { opacity:.45; }
-  .sheet { position:fixed; inset:0; background:rgba(0,0,0,.45); z-index:10; display:flex; align-items:flex-end; }
-  .sheet[hidden] { display:none; }
-  .sheet > div { background:var(--bg); width:100%; max-width:680px; margin:0 auto; max-height:85vh; overflow:auto; border-radius:18px 18px 0 0; padding:14px 12px 100px; }
-  .sheet h2 { margin:4px 6px 6px; font-size:18px; }
-  .sheet p { margin:0 6px 8px; color:var(--mute); font-size:14px; }
-  .toast { position:fixed; bottom:90px; inset-inline:0; margin:auto; width:max-content; max-width:90%; background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:12px; font-size:15px; opacity:0; transition:opacity .2s; pointer-events:none; z-index:20; }
-  .toast.show { opacity:.95; }
-  @media print { header, .bar, .scale { display:none; } body { background:#fff; } .card { border:0; } }
+  .q { font-weight:700; color:var(--accent); }
+  .note { color:var(--mute); font-size:.88em; }
+  .addshop { width:100%; margin-top:12px; justify-content:center; }
+  .step { display:flex; gap:14px; padding:12px 0; border-bottom:1px dashed var(--line); cursor:pointer; }
+  .step:last-child { border-bottom:0; }
+  .num { flex:none; width:32px; height:32px; border-radius:50%; background:var(--accent-soft); color:var(--accent); font-weight:700; display:grid; place-items:center; font-size:15px; }
+  .step.done .num { background:var(--olive); color:#fff; }
+  .step.done .txt { color:var(--mute); }
+  .txt { padding-top:3px; }
+  .tmr { border:0; background:var(--accent-soft); color:var(--accent); border-radius:999px; padding:1px 9px; font-weight:600; font-size:.92em; margin:0 2px; white-space:nowrap; }
+  .notes { margin:6px 0 0; padding-inline-start:20px; }
+  .notes li { padding:4px 0; }
+  .src { color:var(--mute); font-size:14px; margin-top:14px; word-break:break-all; }
+  .src a { color:var(--accent); }
+  .made { margin-top:16px; text-align:center; }
+  .made small { display:block; color:var(--mute); margin-top:8px; font-size:13.5px; }
+
+  .bar { position:fixed; bottom:calc(14px + env(safe-area-inset-bottom)); inset-inline:0; margin:0 auto; width:max-content; max-width:calc(100% - 20px); z-index:8; display:flex; gap:4px; background:var(--ink); color:var(--bg); border-radius:20px; padding:6px; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+  .bar button { border:0; background:none; color:inherit; border-radius:14px; padding:8px 11px; font-size:12px; display:flex; flex-direction:column; align-items:center; gap:1px; min-width:58px; }
+  .bar button span { font-size:19px; line-height:1.2; }
+  .bar button.on { background:var(--accent); color:var(--accent-ink); }
+  .fab { position:fixed; bottom:calc(18px + env(safe-area-inset-bottom)); inset-inline-start:18px; z-index:7; width:58px; height:58px; border-radius:50%; border:0; background:var(--accent); color:var(--accent-ink); font-size:28px; box-shadow:0 10px 26px rgba(196,85,44,.45); }
+
+  /* ---------- sheets ---------- */
+  .sheet { position:fixed; inset:0; background:rgba(25,15,10,.5); z-index:20; display:flex; align-items:flex-end; justify-content:center; animation:fade .2s; }
+  @keyframes fade { from { opacity:0; } }
+  .sheet > .in { background:var(--bg); width:100%; max-width:720px; max-height:92vh; overflow:auto; border-radius:26px 26px 0 0; padding:10px 16px 0; animation:up .25s ease; position:relative; }
+  @keyframes up { from { transform:translateY(40px); opacity:.5; } }
+  .sheet .grab { width:44px; height:5px; border-radius:9px; background:var(--line); margin:4px auto 12px; }
+  .sheet h2 { font-family:var(--serif); font-size:26px; margin:2px 0 4px; }
+  .sheet p.h { margin:0 0 12px; color:var(--mute); font-size:14px; }
+  .sheet .acts { position:sticky; bottom:0; margin:16px -16px 0; padding:12px 16px calc(14px + env(safe-area-inset-bottom)); background:var(--bg); border-top:1px solid var(--line); display:flex; gap:10px; }
+  .sheet .acts .btn { flex:1; justify-content:center; }
+  .menu { padding-bottom:calc(16px + env(safe-area-inset-bottom)); }
+  .menu button { width:100%; text-align:start; border:0; background:var(--paper); border-radius:14px; padding:14px 16px; margin-bottom:8px; font-size:16px; box-shadow:var(--shadow); }
+  .menu button.danger { color:#c0392b; }
+  .boxp { background:var(--paper); border-radius:18px; padding:4px 14px; box-shadow:var(--shadow); }
+
+  .f { margin:14px 0; }
+  .f > label, .lbl { display:block; font-weight:600; font-size:14px; margin-bottom:6px; }
+  .f .hint { color:var(--mute); font-weight:400; font-size:12.5px; }
+  .in-t, textarea.in-t, select.in-t { width:100%; border:1px solid var(--line); background:var(--paper); border-radius:12px; padding:10px 12px; outline:0; }
+  .in-t:focus { border-color:var(--accent); }
+  textarea.in-t { min-height:110px; resize:vertical; line-height:1.6; }
+  .row2 { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tog { display:flex; gap:7px; flex-wrap:wrap; }
+  .tog button { border:1px solid var(--line); background:var(--paper); border-radius:999px; padding:7px 12px; font-size:14.5px; }
+  .tog button.on { background:var(--accent); border-color:var(--accent); color:var(--accent-ink); }
+  .eg { background:var(--paper); border-radius:16px; padding:10px; margin-bottom:10px; border:1px solid var(--line); }
+  .eg .top { display:flex; gap:6px; margin-bottom:8px; }
+  .eg .top input { flex:1; }
+  .mini { border:1px solid var(--line); background:var(--soft); border-radius:10px; width:38px; flex:none; }
+  .photo { display:flex; gap:12px; align-items:center; }
+  .photo .pv { width:96px; height:72px; border-radius:12px; background:var(--soft) center/cover; display:grid; place-items:center; font-size:26px; flex:none; }
+
+  .tdock { position:fixed; top:calc(10px + env(safe-area-inset-top)); inset-inline:0; margin:0 auto; width:max-content; max-width:calc(100% - 20px); z-index:15; display:flex; gap:6px; flex-wrap:wrap; justify-content:center; }
+  .tp { background:var(--ink); color:var(--bg); border-radius:999px; padding:7px 8px 7px 14px; display:flex; gap:8px; align-items:center; box-shadow:0 8px 22px rgba(0,0,0,.25); font-variant-numeric:tabular-nums; font-size:14px; }
+  .tp b { font-size:16px; }
+  .tp button { border:0; background:rgba(255,255,255,.18); color:inherit; border-radius:50%; width:24px; height:24px; font-size:12px; }
+  .tp.end { background:#d64534; color:#fff; animation:beat 1s infinite; }
+  .toast { position:fixed; bottom:calc(92px + env(safe-area-inset-bottom)); inset-inline:0; margin:auto; width:max-content; max-width:90%; background:var(--ink); color:var(--bg); padding:10px 16px; border-radius:14px; font-size:15px; opacity:0; transform:translateY(8px); transition:.2s; pointer-events:none; z-index:30; }
+  .toast.show { opacity:.96; transform:none; }
+  .msg { text-align:center; color:var(--mute); padding:80px 20px; line-height:1.8; }
+
+  @media print {
+    .filters, .bar, .fab, .rtop, .seg, .addshop, .made, .tdock, .tmr { display:none !important; }
+    body { background:#fff; color:#000; } .rh { height:200px; } .rb { margin-top:0; } .panel, .head { box-shadow:none; border:1px solid #ddd; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <h1><button class="back" id="back" hidden>→ כל המתכונים</button><span id="title">📖 ספר המתכונים</span></h1>
-  <input class="search" id="search" placeholder="🔍 חיפוש לפי שם או רכיב" autocomplete="off">
-</header>
-<main id="main"><div class="msg">טוען...</div></main>
-<div class="bar" id="bar" hidden>
-  <button id="copy">📋 העתק לוואטסאפ</button>
-  <button class="go" id="shop">🛒 הוסף לרשימת הקניות</button>
+<div id="listView" hidden>
+  <section class="hero"><div class="wrap">
+    <div class="deco">🍳</div>
+    <div class="eyebrow">✦ ספר המתכונים של המשפחה</div>
+    <h1><span id="bookTitle">ספר המתכונים</span><button id="editBook" title="שינוי השם">✏️</button></h1>
+    <p id="heroSub"></p>
+    <div class="hero-actions">
+      <button class="btn pri" id="newBtn">➕ מתכון חדש</button>
+      <button class="btn" id="randBtn">🎲 מה מבשלים היום?</button>
+    </div>
+  </div></section>
+  <div class="filters" id="filters"><div class="wrap">
+    <div class="search"><span>🔍</span><input id="q" placeholder="חיפוש לפי שם, רכיב או תגית" autocomplete="off" enterkeyhint="search"></div>
+    <div class="chips" id="mealChips"></div>
+    <div class="chips cats" id="catChips"></div>
+    <div class="tools">
+      <button class="pill" id="favBtn">♡ מועדפים</button>
+      <select class="pill" id="timeSel"><option value="">⏱️ כל זמן</option><option value="15">עד רבע שעה</option><option value="30">עד חצי שעה</option><option value="60">עד שעה</option><option value="61">יותר משעה</option></select>
+      <select class="pill" id="kindSel"><option value="">🍽️ הכול</option></select>
+      <select class="pill" id="levelSel"><option value="">💪 כל רמה</option></select>
+      <select class="pill" id="sortSel"><option value="new">↕ חדשים קודם</option><option value="az">א-ב</option><option value="quick">הכי מהיר</option><option value="made">הכי מוכנים</option><option value="recent">הוכנו לאחרונה</option></select>
+    </div>
+  </div></div>
+  <div class="wrap">
+    <div class="count"><span id="countTxt"></span><button id="clearBtn" hidden>ניקוי סינון ✕</button></div>
+    <div class="grid" id="grid"></div>
+  </div>
+  <button class="fab" id="fab" title="מתכון חדש">＋</button>
 </div>
-<div class="sheet" id="sheet" hidden><div>
-  <h2>🛒 מה להוסיף לרשימה?</h2>
-  <p>סמנו רק מה שחסר בבית. הכמויות לפי הכמות שבחרתם במתכון.</p>
-  <div class="card" id="shopList"></div>
-  <div class="bar"><button id="shopCancel">ביטול</button><button class="go" id="shopAdd">➕ הוסף</button></div>
-</div></div>
+
+<div id="recView" hidden></div>
+<div class="bar" id="recBar" hidden>
+  <button id="bWa"><span>💬</span>וואטסאפ</button>
+  <button id="bShare"><span>📤</span>שיתוף</button>
+  <button id="bCook"><span>🔆</span>מצב בישול</button>
+  <button id="bEdit"><span>✏️</span>עריכה</button>
+</div>
+
+<div class="msg" id="boot">טוען את המטבח... 🍳</div>
+<div class="tdock" id="tdock"></div>
 <div class="toast" id="toast"></div>
+<div id="sheets"></div>
+<input type="file" id="file" accept="image/*" hidden>
 
 <script type="module">
 import { firebaseConfig } from "../list/config.js";
-import { guessCat, addQty } from "../list/cats.js";
-import { RECIPE_CATS, catName, scaleQty, scaleServes, timesLine, waText } from "./format.js";
+import { CATS as SHOP_CATS, guessCat, addQty } from "../list/cats.js";
+import { RECIPE_CATS, MEALS, KINDS, LEVELS, catName, scaleQty, scaleServes, waText, cleanRecipe, ingLine, parseIngLine, parseMin, totalMin, fmtMin } from "./format.js";
 
 const $ = (id) => document.getElementById(id);
-const key = decodeURIComponent(location.hash.slice(1));
-const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const norm = (s) => String(s || "").trim().replace(/\s+/g, " ");
-const toast = (t) => { const el = $("toast"); el.textContent = t; el.classList.add("show"); setTimeout(() => el.classList.remove("show"), 2200); };
+const SHOP_IDS = SHOP_CATS.map((c) => c.id);
+let toastT;
+const toast = (t) => { const el = $("toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), 2600); };
+const key = decodeURIComponent(location.hash.slice(1));
 const byParam = new URLSearchParams(location.search).get("by");
 if (byParam) localStorage.setItem("pa-name", byParam.slice(0, 40));
 const me = localStorage.getItem("pa-name") || "";
 
-if (key.length < 32) { $("main").innerHTML = '<div class="msg">הקישור לא שלם.<br>בקשו מהבוט: "תשלח לי את ספר המתכונים".</div>'; throw 0; }
+const GRAD = {
+  breakfast: ["#ffe0a3", "#f4a259"], salads: ["#d6edb2", "#7fb069"], soups: ["#f9cfa8", "#e07a5f"], meat: ["#f6b391", "#b5473a"],
+  fish: ["#bfe6e8", "#4f8bab"], pasta: ["#ffe7a6", "#e5a03b"], veg: ["#dcefc1", "#8fb35a"], bread: ["#f5dfbb", "#c8955b"],
+  cakes: ["#fbd0da", "#e58fa6"], desserts: ["#ecd6f1", "#b57fc5"], sauces: ["#ffe0b8", "#d88b4a"], drinks: ["#c3e8f3", "#5fa8c9"], other: ["#ece3d8", "#b7a594"],
+};
+const catOf = (id) => RECIPE_CATS.find((c) => c.id === id) || RECIPE_CATS.at(-1);
+const gradStyle = (cat) => { const g = GRAD[cat] || GRAD.other; return `--g1:${g[0]};--g2:${g[1]}`; };
+const mealOf = (id) => MEALS.find((m) => m.id === id);
+const kindOf = (id) => KINDS.find((k) => k.id === id);
+const levelOf = (id) => LEVELS.find((l) => l.id === id);
+const ago = (t) => { const d = Math.floor((Date.now() - t) / 86400000); return d <= 0 ? "היום" : d === 1 ? "אתמול" : d < 7 ? `לפני ${d} ימים` : d < 14 ? "לפני שבוע" : d < 60 ? `לפני ${Math.round(d / 7)} שבועות` : `לפני ${Math.round(d / 30)} חודשים`; };
+
+if (key.length < 32) { $("boot").innerHTML = 'הקישור לא שלם.<br>בקשו מהבוט: "תשלח לי את ספר המתכונים".'; throw 0; }
 const V = "10.12.2";
 const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
 const fs = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
 const db = fs.getFirestore(initializeApp(firebaseConfig));
 const fam = await fs.getDoc(fs.doc(db, "f", key)).catch(() => null);
-if (!fam || !fam.exists()) { $("main").innerHTML = '<div class="msg">ספר המתכונים לא נמצא.<br>בקשו מהבוט קישור חדש.</div>'; throw 0; }
+if (!fam || !fam.exists()) { $("boot").innerHTML = "ספר המתכונים לא נמצא.<br>בקשו מהבוט קישור חדש."; throw 0; }
 const recCol = fs.collection(db, "f", key, "recipes");
+const picCol = fs.collection(db, "f", key, "recipePics");
 const itemCol = fs.collection(db, "f", key, "items");
 
-let recipes = [];      // { id, title, cat, r }
-let items = [];        // shopping list (for merging quantities)
+let recipes = [];   // { id, title, cat, r, img, by, ts }
+let items = [];     // shopping list, to merge quantities
+let book = "ספר המתכונים";
 let current = new URLSearchParams(location.search).get("r");
 let factor = 1;
-let filter = "";
-const ticks = new Set(); // ingredients/steps ticked while cooking (this device only)
+const ticks = new Set();
+const F = Object.assign({ q: "", meal: "", cat: "", time: "", kind: "", level: "", fav: false, sort: "new" }, JSON.parse(sessionStorage.getItem("rk-f") || "{}"));
+F.sort = localStorage.getItem("rk-sort") || F.sort;
+const saveF = () => { sessionStorage.setItem("rk-f", JSON.stringify(F)); localStorage.setItem("rk-sort", F.sort); };
+const pics = new Map(); // id -> full photo (data URL), loaded on open
 
+// ---------- writes ----------
+async function saveRecipe(x, r) {
+  const c = cleanRecipe(r, SHOP_IDS);
+  await fs.updateDoc(fs.doc(recCol, x.id), { title: c.title, cat: c.cat, data: JSON.stringify(c), updated: Date.now() });
+  x.r = c; return c;
+}
+async function patchMarks(x, patch) {
+  const r = { ...x.r, ...patch };
+  for (const k of Object.keys(patch)) if (patch[k] === undefined) delete r[k];
+  try { await saveRecipe(x, r); } catch { toast("השמירה נכשלה. נסו שוב."); }
+}
+
+// ---------- routing ----------
 function go(id) {
   current = id; factor = 1; ticks.clear();
   const u = new URL(location.href);
   if (id) u.searchParams.set("r", id); else u.searchParams.delete("r");
   history.pushState(null, "", u);
-  window.scrollTo(0, 0); render();
+  render(); window.scrollTo(0, 0);
 }
-window.addEventListener("popstate", () => { current = new URLSearchParams(location.search).get("r"); factor = 1; ticks.clear(); render(); });
+window.addEventListener("popstate", () => { current = new URLSearchParams(location.search).get("r"); factor = 1; ticks.clear(); closeSheet(); render(); });
+function render() {
+  $("boot").hidden = true;
+  $("listView").hidden = !!current; $("recView").hidden = !current; $("recBar").hidden = !current;
+  if (current) renderRecipe(); else renderList();
+}
 
-function render() { current ? renderRecipe() : renderList(); }
-
+// ---------- list ----------
+function matches(x, skip) {
+  const r = x.r, f = norm(F.q);
+  if (f && !(x.title.includes(f) || (r.tags || []).some((t) => t.includes(f)) || (r.groups || []).some((g) => g.items.some((i) => String(i.n).includes(f))))) return false;
+  if (skip !== "meal" && F.meal && !(r.meals || []).includes(F.meal)) return false;
+  if (skip !== "cat" && F.cat && x.cat !== F.cat) return false;
+  if (F.kind && r.kind !== F.kind) return false;
+  if (F.level && r.level !== F.level) return false;
+  if (F.fav && !r.fav) return false;
+  if (F.time) { const m = totalMin(r); if (!m) return false; if (F.time === "61" ? m <= 60 : m > Number(F.time)) return false; }
+  return true;
+}
+function sorted(list) {
+  const by = {
+    new: (a, b) => (b.ts || 0) - (a.ts || 0),
+    az: (a, b) => a.title.localeCompare(b.title, "he"),
+    quick: (a, b) => (totalMin(a.r) || 1e9) - (totalMin(b.r) || 1e9),
+    made: (a, b) => (b.r.made || 0) - (a.r.made || 0) || (b.ts || 0) - (a.ts || 0),
+    recent: (a, b) => (b.r.lastMade || 0) - (a.r.lastMade || 0),
+  }[F.sort] || ((a, b) => 0);
+  return [...list].sort(by);
+}
+function card(x, i) {
+  const r = x.r, c = catOf(x.cat), m = totalMin(r), k = kindOf(r.kind), l = levelOf(r.level);
+  return `<article class="rc" data-id="${esc(x.id)}" style="animation-delay:${Math.min(i, 12) * 30}ms">
+    <div class="ph" style="${gradStyle(x.cat)}">${x.img ? `<img src="${esc(x.img)}" alt="" loading="lazy">` : `<span class="emo">${c.icon}</span>`}
+      <button class="fav ${r.fav ? "on" : ""}" data-fav="${esc(x.id)}" aria-label="מועדף">${r.fav ? "♥" : "♡"}</button>
+      <div class="badges">${m ? `<span class="bdg">⏱ ${esc(fmtMin(m))}</span>` : ""}${k ? `<span class="bdg">${k.icon} ${k.name}</span>` : ""}</div>
+    </div>
+    <div class="bd"><h3>${esc(x.title)}</h3>
+      <div class="sub">${esc([c.name, l?.name, r.serves].filter(Boolean).join(" · "))}</div>
+      ${(r.meals || []).length ? `<div class="mls">${r.meals.map((id) => mealOf(id)).filter(Boolean).map((mm) => `<span>${mm.icon} ${mm.name}</span>`).join("")}</div>` : ""}
+    </div></article>`;
+}
 function renderList() {
-  document.title = "📖 ספר המתכונים";
-  $("title").textContent = "📖 ספר המתכונים"; $("back").hidden = true; $("search").hidden = false; $("bar").hidden = true;
-  const f = norm(filter);
-  const hit = (x) => !f || x.title.includes(f) || (x.r.groups || []).some((g) => g.items.some((i) => String(i.n).includes(f)));
-  const list = recipes.filter(hit);
-  if (!recipes.length) { $("main").innerHTML = '<div class="msg">אין עדיין מתכונים 🍳<br>שלחו לבוט מתכון כתוב או צילום שלו.</div>'; return; }
-  let html = "";
-  for (const c of RECIPE_CATS) {
-    const rs = list.filter((x) => (RECIPE_CATS.some((k) => k.id === x.cat) ? x.cat : "other") === c.id).sort((a, b) => a.title.localeCompare(b.title, "he"));
-    if (!rs.length) continue;
-    html += `<section class="cat"><h2>${c.icon} ${c.name}</h2>`;
-    for (const x of rs) html += `<button class="rec" data-id="${esc(x.id)}">${esc(x.title)}<small>${esc([x.r.serves, timesLine(x.r)].filter(Boolean).join(" · "))}</small></button>`;
-    html += "</section>";
-  }
-  $("main").innerHTML = html || `<div class="msg">לא נמצא מתכון עם "${esc(f)}"</div>`;
+  document.title = book;
+  $("bookTitle").textContent = book;
+  const n = recipes.length;
+  $("heroSub").textContent = n ? (() => { const f = recipes.filter((x) => x.r.fav).length; return `${n === 1 ? "מתכון אחד" : `${n} מתכונים`}${f ? ` · ${f === 1 ? "מועדף אחד" : `${f} מועדפים`}` : ""}`; })() : "המקום של כל המתכונים שלנו";
+  $("q").value = F.q;
+  const chip = (attr, id, label, cnt, on) => `<button class="chip${on ? " on" : ""}" data-${attr}="${id}">${label}${cnt !== undefined ? ` <b>${cnt}</b>` : ""}</button>`;
+  const inMeal = recipes.filter((x) => matches(x, "meal"));
+  $("mealChips").innerHTML = chip("meal", "", "הכול", undefined, !F.meal) + MEALS.map((m) => { const c = inMeal.filter((x) => (x.r.meals || []).includes(m.id)).length; return c || F.meal === m.id ? chip("meal", m.id, `${m.icon} ${m.name}`, c, F.meal === m.id) : ""; }).join("");
+  const inCat = recipes.filter((x) => matches(x, "cat"));
+  $("catChips").innerHTML = chip("cat", "", "כל הקטגוריות", undefined, !F.cat) + RECIPE_CATS.map((c) => { const k = inCat.filter((x) => x.cat === c.id).length; return k || F.cat === c.id ? chip("cat", c.id, `${c.icon} ${c.name}`, k, F.cat === c.id) : ""; }).join("");
+  $("favBtn").classList.toggle("on", F.fav); $("favBtn").textContent = F.fav ? "♥ מועדפים" : "♡ מועדפים";
+  for (const [id, v] of [["timeSel", F.time], ["kindSel", F.kind], ["levelSel", F.level], ["sortSel", F.sort]]) { $(id).value = v; $(id).classList.toggle("on", !!v && id !== "sortSel"); }
+  const list = sorted(recipes.filter((x) => matches(x)));
+  const filtered = F.q || F.meal || F.cat || F.time || F.kind || F.level || F.fav;
+  $("countTxt").textContent = n ? (filtered ? `${list.length} מתוך ${n} מתכונים` : `${n} מתכונים`) : "";
+  $("clearBtn").hidden = !filtered;
+  if (!n) $("grid").innerHTML = `<div class="empty"><span class="big">🧑‍🍳</span>עוד אין כאן מתכונים.<br>שלחו לבוט מתכון כתוב או צילום שלו,<br>או לחצו "➕ מתכון חדש".</div>`;
+  else $("grid").innerHTML = list.length ? list.map(card).join("") : `<div class="empty"><span class="big">🔍</span>לא מצאנו מתכון כזה.<br><button class="btn ghost" id="clear2">ניקוי סינון</button></div>`;
 }
-
-function renderRecipe() {
-  const x = recipes.find((y) => y.id === current);
-  $("back").hidden = false; $("search").hidden = true;
-  if (!x) { $("title").textContent = ""; $("bar").hidden = true; $("main").innerHTML = '<div class="msg">המתכון לא נמצא (אולי נמחק).</div>'; return; }
-  const r = x.r;
-  document.title = "📖 " + r.title;
-  $("title").textContent = r.title; $("bar").hidden = false;
-  const meta = [catName(r.cat), r.serves && "🍽️ " + scaleServes(r.serves, factor), timesLine(r) && "⏱️ " + timesLine(r)].filter(Boolean);
-  let html = `<div class="meta">${meta.map(esc).join("<br>")}</div>`;
-  html += '<div class="scale"><span>כמות:</span>' + [0.5, 1, 2, 3].map((f) => `<button data-f="${f}" class="${f === factor ? "on" : ""}">${f === 0.5 ? "½" : "×" + f}</button>`).join("") + "</div>";
-  html += '<section class="card"><h2>🛒 רכיבים</h2>';
-  (r.groups || []).forEach((g, gi) => {
-    if (g.title) html += `<h3>${esc(g.title)}</h3>`;
-    g.items.forEach((it, ii) => {
-      const id = `i${gi}.${ii}`, q = scaleQty(it.q, factor);
-      html += `<div class="ing${ticks.has(id) ? " done" : ""}" data-t="${id}"><span class="box">${ticks.has(id) ? "✓" : ""}</span><span class="t">${q || it.u ? `<span class="q">${esc([q, it.u].filter(Boolean).join(" "))}</span> ` : ""}${esc(it.n)}${it.note ? ` <span class="note">(${esc(it.note)})</span>` : ""}</span></div>`;
-    });
-  });
-  html += "</section>";
-  if ((r.steps || []).length) {
-    html += '<section class="card"><h2>👩‍🍳 אופן ההכנה</h2>';
-    let n = 0;
-    r.steps.forEach((s, si) => {
-      if (s.title) html += `<h3>${esc(s.title)}</h3>`;
-      html += `<ol start="${n + 1}">` + s.items.map((t, ti) => { n++; const id = `s${si}.${ti}`; return `<li data-t="${id}" class="${ticks.has(id) ? "done" : ""}">${esc(t)}</li>`; }).join("") + "</ol>";
-    });
-    html += "</section>";
-  }
-  if (r.notes?.length) html += `<section class="card"><h2>💡 הערות</h2><ul class="notes">${r.notes.map((t) => `<li>${esc(t)}</li>`).join("")}</ul></section>`;
-  if (r.source) html += `<div class="src">מקור: ${/^https?:\/\//.test(r.source) ? `<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)}</div>`;
-  $("main").innerHTML = html;
-}
-
-$("main").addEventListener("click", (e) => {
-  const rec = e.target.closest(".rec"); if (rec) { go(rec.dataset.id); return; }
-  const sb = e.target.closest(".scale button"); if (sb) { factor = Number(sb.dataset.f); renderRecipe(); return; }
-  const t = e.target.closest("[data-t]"); if (t) { const id = t.dataset.t; ticks.has(id) ? ticks.delete(id) : ticks.add(id); renderRecipe(); }
+const resetF = () => { Object.assign(F, { q: "", meal: "", cat: "", time: "", kind: "", level: "", fav: false }); saveF(); renderList(); };
+$("kindSel").innerHTML += KINDS.map((k) => `<option value="${k.id}">${k.icon} ${k.name}</option>`).join("");
+$("levelSel").innerHTML += LEVELS.map((l) => `<option value="${l.id}">${l.name}</option>`).join("");
+$("q").oninput = (e) => { F.q = e.target.value; saveF(); renderList(); };
+$("favBtn").onclick = () => { F.fav = !F.fav; saveF(); renderList(); };
+for (const [id, k] of [["timeSel", "time"], ["kindSel", "kind"], ["levelSel", "level"], ["sortSel", "sort"]]) $(id).onchange = (e) => { F[k] = e.target.value; saveF(); renderList(); };
+$("clearBtn").onclick = resetF;
+$("listView").addEventListener("click", (e) => {
+  const fv = e.target.closest("[data-fav]");
+  if (fv) { e.stopPropagation(); const x = recipes.find((y) => y.id === fv.dataset.fav); if (x) patchMarks(x, { fav: x.r.fav ? undefined : true }); return; }
+  const mc = e.target.closest("[data-meal]"); if (mc) { F.meal = F.meal === mc.dataset.meal ? "" : mc.dataset.meal; saveF(); renderList(); return; }
+  const cc = e.target.closest("[data-cat]"); if (cc) { F.cat = F.cat === cc.dataset.cat ? "" : cc.dataset.cat; saveF(); renderList(); return; }
+  if (e.target.id === "clear2") { resetF(); return; }
+  const rc = e.target.closest(".rc"); if (rc) go(rc.dataset.id);
 });
-$("back").onclick = () => go(null);
-$("search").oninput = (e) => { filter = e.target.value; renderList(); };
-
-$("copy").onclick = async () => {
-  const x = recipes.find((y) => y.id === current); if (!x) return;
-  const t = waText(x.r, factor);
-  try { await navigator.clipboard.writeText(t); toast("הועתק. אפשר להדביק בוואטסאפ 📋"); }
-  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); toast("הועתק 📋"); }
+new IntersectionObserver(([en]) => $("filters").classList.toggle("stuck", !en.isIntersecting)).observe(document.querySelector(".hero"));
+$("newBtn").onclick = $("fab").onclick = () => openEditor(null);
+$("editBook").onclick = () => openSheet(`<h2>שם הספר</h2><p class="h">השם שמופיע בראש הדף ובהודעות של הבוט.</p>
+  <input class="in-t" id="bookIn" maxlength="60" value="${esc(book)}">
+  <div class="acts"><button class="btn ghost" data-close>ביטול</button><button class="btn pri" id="bookSave">שמירה</button></div>`, () => {
+  $("bookSave").onclick = async () => {
+    const t = norm($("bookIn").value).slice(0, 60) || "ספר המתכונים";
+    try { await fs.setDoc(fs.doc(recCol, "_book"), { title: t, cat: "_", data: "{}", updated: Date.now() }); closeSheet(); toast("השם נשמר ✨"); }
+    catch { toast("השמירה נכשלה."); }
+  };
+});
+$("randBtn").onclick = () => {
+  const pool = recipes.filter((x) => matches(x));
+  if (!pool.length) { toast(recipes.length ? "אין מתכונים שמתאימים לסינון" : "עוד אין מתכונים 🙂"); return; }
+  let last = null;
+  const spin = () => {
+    let x; do { x = pool[Math.floor(Math.random() * pool.length)]; } while (pool.length > 1 && x === last);
+    last = x;
+    openSheet(`<h2>🎲 מה דעתכם על...</h2><p class="h">${F.meal || F.cat || F.time ? "מתוך המתכונים שמתאימים לסינון" : "מתוך כל הספר"}</p>
+      <div class="grid" style="grid-template-columns:1fr;padding:0;max-width:340px;margin:0 auto">${card(x, 0)}</div>
+      <div class="acts"><button class="btn ghost" id="again">🎲 עוד אחד</button><button class="btn pri" id="letsgo">בואו נבשל!</button></div>`, () => {
+      $("again").onclick = spin; $("letsgo").onclick = () => { closeSheet(); go(x.id); };
+      document.querySelector("#sheets .rc").onclick = () => { closeSheet(); go(x.id); };
+    });
+  };
+  spin();
 };
 
-// --- add ingredients to the shopping list (same rules as the list page: merge an open row with the same name) ---
-let pick = [];
-$("shop").onclick = () => {
+// ---------- recipe ----------
+const TIME_RE = /(?:(\d+(?:[.,]\d+)?)(?:\s*[-–]\s*\d+(?:[.,]\d+)?)?\s*(?:דקות|דקה|דק['׳]?|שעות|שעה)|חצי\s*שעה|רבע\s*שעה|שעתיים(?:\s*וחצי)?|(?<![\d\s-])\s?שעה(?:\s*וחצי)?)/g;
+function stepHtml(t) {
+  let out = "", last = 0;
+  for (const m of String(t).matchAll(TIME_RE)) {
+    const min = parseMin(m[0].replace(/[-–]\s*\d+/, "")); // a range starts the shorter time
+    if (!min || min > 600) continue;
+    out += esc(t.slice(last, m.index)) + `<button class="tmr" data-min="${min}" data-lbl="${esc(m[0].trim())}">⏲ ${esc(m[0].trim())}</button>`;
+    last = m.index + m[0].length;
+  }
+  return out + esc(t.slice(last));
+}
+function renderRecipe() {
+  const x = recipes.find((y) => y.id === current);
+  if (!x) { $("recBar").hidden = true; $("recView").innerHTML = `<div class="msg">המתכון לא נמצא (אולי נמחק).<br><br><button class="btn" data-back>→ לכל המתכונים</button></div>`; return; }
+  const r = x.r, c = catOf(x.cat), k = kindOf(r.kind), l = levelOf(r.level), tot = totalMin(r), t = r.times || {};
+  document.title = `${r.title} · ${book}`;
+  const img = pics.get(x.id) || x.img;
+  const stats = [
+    t.prep && ["הכנה", t.prep], t.cook && ["בישול/אפייה", t.cook], t.rest && ["המתנה", t.rest],
+    tot && ["סה״כ", t.total || fmtMin(tot)], r.temp && ["תנור", r.temp], l && ["רמה", l.name],
+  ].filter(Boolean);
+  let h = `<div class="rh" style="${gradStyle(x.cat)}">${img ? `<img src="${esc(img)}" alt="">` : `<span class="emo">${c.icon}</span>`}
+    <div class="rtop"><button class="ic" data-back aria-label="חזרה">→</button><span class="sp"></span>
+      <button class="ic ${r.fav ? "on" : ""}" id="rFav" aria-label="מועדף">${r.fav ? "♥" : "♡"}</button><button class="ic" id="rMenu" aria-label="עוד">⋯</button></div></div>
+  <div class="wrap rb"><div class="head">
+    <div class="tagrow"><span class="tg cat">${c.icon} ${c.name}</span>${(r.meals || []).map(mealOf).filter(Boolean).map((m) => `<span class="tg">${m.icon} ${m.name}</span>`).join("")}${k ? `<span class="tg">${k.icon} ${k.name}</span>` : ""}</div>
+    <h1 class="rt">${esc(r.title)}</h1>
+    <div class="byline">${esc([x.by && `נוסף ע״י ${x.by}`, r.made && `הוכן ${r.made === 1 ? "פעם אחת" : `${r.made} פעמים`}`, r.lastMade && `לאחרונה ${ago(r.lastMade)}`].filter(Boolean).join(" · "))}</div>
+    ${stats.length ? `<div class="stats">${stats.map(([a, b]) => `<div class="st"><small>${a}</small><b>${esc(b)}</b></div>`).join("")}</div>` : ""}
+    ${(r.tags || []).length ? `<div class="tagrow" style="margin-top:12px">${r.tags.map((tg) => `<span class="tg hash">#${esc(tg)}</span>`).join("")}</div>` : ""}
+  </div><div class="cols">`;
+  h += `<section class="panel ingp"><div class="ph-h"><h2>רכיבים</h2><div class="seg">${[0.5, 1, 2, 3].map((f) => `<button data-f="${f}" class="${f === factor ? "on" : ""}">${f === 0.5 ? "½" : "×" + f}</button>`).join("")}</div></div>`;
+  if (r.serves) h += `<div class="yield">🍽️ ${esc(scaleServes(r.serves, factor))}</div>`;
+  (r.groups || []).forEach((g, gi) => {
+    if (g.title) h += `<div class="grp">${esc(g.title)}</div>`;
+    g.items.forEach((it, ii) => {
+      const id = `i${gi}.${ii}`, q = scaleQty(it.q, factor), d = ticks.has(id);
+      h += `<div class="ing${d ? " done" : ""}" data-t="${id}"><span class="box">${d ? "✓" : ""}</span><span class="t">${q || it.u ? `<span class="q">${esc([q, it.u].filter(Boolean).join(" "))}</span> ` : ""}${esc(it.n)}${it.note ? ` <span class="note">(${esc(it.note)})</span>` : ""}</span></div>`;
+    });
+  });
+  if ((r.groups || []).length) h += `<button class="btn ghost addshop" id="shopBtn">🛒 הוספה לרשימת הקניות</button>`;
+  h += `</section>`;
+  if ((r.steps || []).length) {
+    h += `<section class="panel"><div class="ph-h"><h2>אופן ההכנה</h2></div>`;
+    let n = 0;
+    r.steps.forEach((s, si) => {
+      if (s.title) h += `<div class="grp">${esc(s.title)}</div>`;
+      s.items.forEach((tx, ti) => { n++; const id = `s${si}.${ti}`, d = ticks.has(id); h += `<div class="step${d ? " done" : ""}" data-t="${id}"><span class="num">${d ? "✓" : n}</span><div class="txt">${stepHtml(tx)}</div></div>`; });
+    });
+    if (r.notes?.length) h += `<div class="grp" style="margin-top:18px">💡 טיפים והערות</div><ul class="notes">${r.notes.map((tx) => `<li>${esc(tx)}</li>`).join("")}</ul>`;
+    h += `</section>`;
+  } else if (r.notes?.length) h += `<section class="panel"><h2>טיפים והערות</h2><ul class="notes">${r.notes.map((tx) => `<li>${esc(tx)}</li>`).join("")}</ul></section>`;
+  h += `</div>`;
+  if (r.source) h += `<div class="src">מקור: ${/^https?:\/\//.test(r.source) ? `<a href="${esc(r.source)}" target="_blank" rel="noopener">${esc(r.source)}</a>` : esc(r.source)}</div>`;
+  h += `<div class="made"><button class="btn pri" id="madeBtn">✅ הכנו את זה!</button><small>לוחצים אחרי שמבשלים, כדי לדעת מה אוהבים להכין.</small></div></div>`;
+  $("recView").innerHTML = h;
+  if (!pics.has(x.id) && x.img) fs.getDoc(fs.doc(picCol, x.id)).then((d) => { if (d.exists()) { pics.set(x.id, d.data().d); if (current === x.id) { const im = document.querySelector(".rh img"); if (im) im.src = d.data().d; } } }).catch(() => {});
+}
+$("recView").addEventListener("click", (e) => {
+  const x = recipes.find((y) => y.id === current);
+  if (e.target.closest("[data-back]")) { go(null); return; }
+  if (!x) return;
+  const tm = e.target.closest(".tmr"); if (tm) { e.stopPropagation(); startTimer(Number(tm.dataset.min), `${x.title}: ${tm.dataset.lbl}`); return; }
+  const sb = e.target.closest(".seg button"); if (sb) { factor = Number(sb.dataset.f); renderRecipe(); return; }
+  const t = e.target.closest("[data-t]"); if (t) { const id = t.dataset.t; ticks.has(id) ? ticks.delete(id) : ticks.add(id); renderRecipe(); return; }
+  if (e.target.closest("#rFav")) { patchMarks(x, { fav: x.r.fav ? undefined : true }); return; }
+  if (e.target.closest("#rMenu")) { openMenu(x); return; }
+  if (e.target.closest("#shopBtn")) { openShop(x); return; }
+  if (e.target.closest("#madeBtn")) { patchMarks(x, { made: (x.r.made || 0) + 1, lastMade: Date.now() }).then(() => toast("בתיאבון! 😋 נרשם שהכנתם")); return; }
+});
+$("bWa").onclick = async () => { const x = recipes.find((y) => y.id === current); if (x) copy(waText(x.r, factor), "הועתק. אפשר להדביק בוואטסאפ 💬"); };
+$("bShare").onclick = async () => {
   const x = recipes.find((y) => y.id === current); if (!x) return;
-  pick = [];
+  const text = waText(x.r, factor);
+  if (navigator.share) { try { await navigator.share({ title: x.title, text }); } catch {} } else copy(text, "הועתק לשיתוף 📤");
+};
+$("bEdit").onclick = () => { const x = recipes.find((y) => y.id === current); if (x) openEditor(x); };
+async function copy(t, msg) {
+  try { await navigator.clipboard.writeText(t); }
+  catch { const ta = document.createElement("textarea"); ta.value = t; document.body.append(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
+  toast(msg);
+}
+
+// cooking mode: bigger text and the screen stays on
+let lock = null, cooking = false;
+async function wake() { try { lock = await navigator.wakeLock?.request("screen"); } catch {} }
+$("bCook").onclick = async () => {
+  cooking = !cooking; document.body.classList.toggle("big", cooking); $("bCook").classList.toggle("on", cooking);
+  if (cooking) { await wake(); toast(lock ? "מצב בישול: המסך יישאר דלוק 🔆" : "מצב בישול: טקסט גדול 🔆"); } else { lock?.release?.(); lock = null; }
+};
+document.addEventListener("visibilitychange", () => { if (cooking && document.visibilityState === "visible") wake(); });
+
+// ---------- timers (kept on this device, survive a reload) ----------
+let timers = JSON.parse(localStorage.getItem("rk-timers") || "[]").filter((t) => t.end > Date.now() - 3600000);
+let actx = null;
+const saveT = () => localStorage.setItem("rk-timers", JSON.stringify(timers));
+function startTimer(min, label) {
+  try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); actx.resume(); } catch {}
+  timers.push({ id: Date.now(), label, end: Date.now() + min * 60000, done: false }); saveT(); tick();
+  toast(`⏲ טיימר ל-${fmtMin(min)} הופעל`);
+}
+function beep() {
+  navigator.vibrate?.([400, 150, 400, 150, 600]);
+  if (!actx) return;
+  [0, 0.35, 0.7].forEach((d) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = 880; o.connect(g); g.connect(actx.destination); g.gain.setValueAtTime(0.25, actx.currentTime + d); g.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + d + 0.3); o.start(actx.currentTime + d); o.stop(actx.currentTime + d + 0.3); });
+}
+function tick() {
+  const now = Date.now();
+  for (const t of timers) if (!t.done && t.end <= now) { t.done = true; saveT(); beep(); toast(`⏰ ${t.label}: הזמן נגמר!`); }
+  $("tdock").innerHTML = timers.map((t) => {
+    const s = Math.max(0, Math.round((t.end - now) / 1000));
+    const mm = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+    return `<div class="tp${t.done ? " end" : ""}" title="${esc(t.label)}"><b>${t.done ? "⏰ נגמר!" : mm}</b><span>${esc(t.label.split(": ").pop())}</span><button data-tx="${t.id}" aria-label="סגירה">✕</button></div>`;
+  }).join("");
+}
+$("tdock").onclick = (e) => { const b = e.target.closest("[data-tx]"); if (b) { timers = timers.filter((t) => String(t.id) !== b.dataset.tx); saveT(); tick(); } };
+setInterval(() => { if (timers.length) tick(); }, 1000); tick();
+
+// ---------- sheets ----------
+function openSheet(html, init) {
+  $("sheets").innerHTML = `<div class="sheet" id="sh"><div class="in"><div class="grab"></div>${html}</div></div>`;
+  $("sh").onclick = (e) => { if (e.target.id === "sh" || e.target.closest("[data-close]")) closeSheet(); };
+  init?.();
+}
+function closeSheet() { $("sheets").innerHTML = ""; }
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeSheet(); });
+
+function openMenu(x) {
+  openSheet(`<h2>${esc(x.title)}</h2><div class="menu" style="margin-top:12px">
+    <button id="mEdit">✏️ עריכת המתכון</button>
+    <button id="mPhoto">📷 ${x.img ? "החלפת התמונה" : "הוספת תמונה"}</button>
+    <button id="mDup">📄 שכפול (לגרסה אחרת)</button>
+    <button id="mPrint">🖨️ הדפסה</button>
+    <button id="mDel" class="danger">🗑️ מחיקת המתכון</button></div>`, () => {
+    $("mEdit").onclick = () => openEditor(x);
+    $("mPhoto").onclick = () => pickPhoto(async (p) => { closeSheet(); await savePhoto(x.id, p); });
+    $("mPrint").onclick = () => { closeSheet(); setTimeout(() => print(), 200); };
+    $("mDup").onclick = async () => {
+      const r = { ...x.r, title: `${x.r.title} (עותק)`.slice(0, 100) }; delete r.made; delete r.lastMade; delete r.fav;
+      try { const d = await fs.addDoc(recCol, { title: r.title, cat: r.cat, data: JSON.stringify(cleanRecipe(r, SHOP_IDS)), by: me, ts: Date.now(), updated: Date.now() }); closeSheet(); go(d.id); toast("נוצר עותק. אפשר לערוך אותו ✏️"); }
+      catch { toast("השכפול נכשל."); }
+    };
+    $("mDel").onclick = () => openSheet(`<h2>למחוק את "${esc(x.title)}"?</h2><p class="h">המתכון יימחק מהספר לכל המשפחה, ואי אפשר לשחזר אותו.</p>
+      <div class="acts"><button class="btn ghost" data-close>ביטול</button><button class="btn pri" id="delYes" style="background:#c0392b">🗑️ מחיקה</button></div>`, () => {
+      $("delYes").onclick = async () => {
+        try { await fs.deleteDoc(fs.doc(recCol, x.id)); fs.deleteDoc(fs.doc(picCol, x.id)).catch(() => {}); closeSheet(); go(null); toast("המתכון נמחק"); }
+        catch { toast("המחיקה נכשלה."); }
+      };
+    });
+  });
+}
+
+// ---------- photos: a small one for the cards (doc.img) + a big one (recipePics/{id}) ----------
+function pickPhoto(cb) { const f = $("file"); f.value = ""; f.onchange = async () => { if (f.files[0]) { toast("מעבד את התמונה..."); try { cb(await makePhoto(f.files[0])); } catch { toast("לא הצלחתי לקרוא את התמונה"); } } }; f.click(); }
+async function makePhoto(file) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" }).catch(async () => { const im = new Image(); im.src = URL.createObjectURL(file); await im.decode(); return im; });
+  const draw = (w, h, crop) => {
+    const cv = document.createElement("canvas"); cv.width = w; cv.height = h; const cx = cv.getContext("2d");
+    const sw = bmp.width, sh = bmp.height;
+    if (crop) { const s = Math.max(w / sw, h / sh); cx.drawImage(bmp, (w - sw * s) / 2, (h - sh * s) / 2, sw * s, sh * s); } else cx.drawImage(bmp, 0, 0, w, h);
+    return cv;
+  };
+  const enc = (cv, max) => { for (const q of [0.8, 0.7, 0.6, 0.5, 0.4]) { const u = cv.toDataURL("image/jpeg", q); if (u.length < max) return u; } return null; };
+  const thumb = enc(draw(480, 360, true), 58000);
+  const sc = Math.min(1, 1400 / Math.max(bmp.width, bmp.height));
+  const full = enc(draw(Math.round(bmp.width * sc), Math.round(bmp.height * sc), false), 880000) || enc(draw(Math.round(bmp.width * sc * 0.6), Math.round(bmp.height * sc * 0.6), false), 880000);
+  if (!thumb || !full) throw new Error("big");
+  return { thumb, full };
+}
+async function savePhoto(id, p) {
+  try {
+    if (p === null) { await fs.updateDoc(fs.doc(recCol, id), { img: fs.deleteField() }); await fs.deleteDoc(fs.doc(picCol, id)).catch(() => {}); pics.delete(id); return; }
+    await fs.setDoc(fs.doc(picCol, id), { d: p.full, ts: Date.now() });
+    await fs.updateDoc(fs.doc(recCol, id), { img: p.thumb });
+    pics.set(id, p.full); toast("התמונה נשמרה 📷");
+  } catch { toast("התמונה לא נשמרה. ייתכן שצריך לעדכן את כללי האבטחה ב-Firebase."); }
+}
+
+// ---------- shopping ----------
+function openShop(x) {
+  const pick = [];
   for (const g of x.r.groups || []) for (const it of g.items) {
     const q = scaleQty(it.q, factor);
     pick.push({ name: norm(it.n).slice(0, 80), qty: [q, it.u].filter(Boolean).join(" ").slice(0, 30), cat: it.c || guessCat(it.n), on: true });
   }
-  $("shopList").innerHTML = pick.map((p, i) => `<div class="ing" data-p="${i}"><span class="box">✓</span><span class="t">${p.qty ? `<span class="q">${esc(p.qty)}</span> ` : ""}${esc(p.name)}</span></div>`).join("");
-  [...$("shopList").children].forEach((el) => el.classList.add("pick"));
-  updShop(); $("sheet").hidden = false;
-};
-function updShop() { const n = pick.filter((p) => p.on).length; $("shopAdd").disabled = !n; $("shopAdd").textContent = n ? `➕ הוסף ${n}` : "➕ בחרו רכיבים"; }
-$("shopList").addEventListener("click", (e) => {
-  const el = e.target.closest("[data-p]"); if (!el) return;
-  const p = pick[el.dataset.p]; p.on = !p.on;
-  el.classList.toggle("pick", p.on); el.classList.toggle("off", !p.on); el.querySelector(".box").textContent = p.on ? "✓" : ""; updShop();
-});
-$("shopCancel").onclick = () => { $("sheet").hidden = true; };
-$("sheet").onclick = (e) => { if (e.target === $("sheet")) $("sheet").hidden = true; };
-$("shopAdd").onclick = async () => {
-  const chosen = pick.filter((p) => p.on);
-  try {
-    for (const p of chosen) {
-      const ex = items.find((i) => (i.list || "shopping") === "shopping" && !i.done && norm(i.name) === p.name);
-      if (ex) await fs.updateDoc(fs.doc(itemCol, ex.id), { qty: addQty(ex.qty, p.qty), ts: Date.now() });
-      else await fs.addDoc(itemCol, { name: p.name, cat: p.cat, list: "shopping", qty: p.qty && p.qty !== "1" ? p.qty : "", done: false, by: me, ts: Date.now(), doneAt: 0 });
-    }
-    $("sheet").hidden = true; toast(`נוספו ${chosen.length} רכיבים לרשימת הקניות 🛒`);
-  } catch { toast("ההוספה נכשלה. נסו שוב."); }
-};
+  const upd = () => { const n = pick.filter((p) => p.on).length; $("shopAdd").disabled = !n; $("shopAdd").textContent = n ? `➕ הוספת ${n}` : "בחרו רכיבים"; };
+  openSheet(`<h2>🛒 מה חסר בבית?</h2><p class="h">סמנו רק מה שצריך לקנות. הכמויות לפי ${factor === 1 ? "המתכון" : `כמות ×${factor === 0.5 ? "½" : factor}`}.</p>
+    <div class="boxp" id="shopList">${pick.map((p, i) => `<div class="ing pick" data-p="${i}"><span class="box">✓</span><span class="t">${p.qty ? `<span class="q">${esc(p.qty)}</span> ` : ""}${esc(p.name)}</span></div>`).join("")}</div>
+    <div class="acts"><button class="btn ghost" data-close>ביטול</button><button class="btn pri" id="shopAdd"></button></div>`, () => {
+    upd();
+    $("shopList").onclick = (e) => { const el = e.target.closest("[data-p]"); if (!el) return; const p = pick[el.dataset.p]; p.on = !p.on; el.classList.toggle("pick", p.on); el.classList.toggle("off", !p.on); el.querySelector(".box").textContent = p.on ? "✓" : ""; upd(); };
+    $("shopAdd").onclick = async () => {
+      const chosen = pick.filter((p) => p.on);
+      try {
+        for (const p of chosen) {
+          const ex = items.find((i) => (i.list || "shopping") === "shopping" && !i.done && norm(i.name) === p.name);
+          if (ex) await fs.updateDoc(fs.doc(itemCol, ex.id), { qty: addQty(ex.qty, p.qty), ts: Date.now() });
+          else await fs.addDoc(itemCol, { name: p.name, cat: p.cat, list: "shopping", qty: p.qty && p.qty !== "1" ? p.qty : "", done: false, by: me, ts: Date.now(), doneAt: 0 });
+        }
+        closeSheet(); toast(`נוספו ${chosen.length} רכיבים לרשימת הקניות 🛒`);
+      } catch { toast("ההוספה נכשלה. נסו שוב."); }
+    };
+  });
+}
 
-fs.onSnapshot(itemCol, (s) => { items = s.docs.map((d) => ({ id: d.id, ...d.data() })); });
+// ---------- editor ----------
+const TAGS = ["מהיר", "צמחוני", "טבעוני", "ללא גלוטן", "בריא", "לילדים", "לאירוח", "מתאים להקפאה", "מתכון של סבתא"];
+function openEditor(x) {
+  const r = x ? structuredClone(x.r) : { title: "", cat: F.cat || "other", groups: [{ items: [] }], steps: [{ items: [] }], meals: F.meal ? [F.meal] : [] };
+  const orig = new Map(); // line text -> original item (keeps its shopping category)
+  for (const g of r.groups || []) for (const it of g.items) orig.set(ingLine(it), it);
+  const st = {
+    meals: new Set(r.meals || []), kind: r.kind || "", level: r.level || "",
+    groups: (r.groups?.length ? r.groups : [{ items: [] }]).map((g) => ({ title: g.title || "", text: g.items.map((it) => ingLine(it)).join("\n") })),
+    steps: (r.steps?.length ? r.steps : [{ items: [] }]).map((s) => ({ title: s.title || "", text: s.items.join("\n") })),
+    photo: undefined, // undefined = unchanged, null = remove, {thumb, full} = new
+  };
+  const t = r.times || {};
+  const blocks = (arr, kind) => arr.map((g, i) => `<div class="eg" data-k="${kind}" data-i="${i}"><div class="top">
+      <input class="in-t" data-f="title" placeholder="${kind === "g" ? "כותרת (למשל: לבצק, למילוי)" : "כותרת (למשל: הבצק, ההרכבה)"}" value="${esc(g.title)}">
+      <button class="mini" data-mv="-1" title="למעלה">↑</button><button class="mini" data-mv="1" title="למטה">↓</button><button class="mini" data-rm title="הסרה">✕</button></div>
+      <textarea class="in-t" data-f="text" placeholder="${kind === "g" ? "רכיב בכל שורה, למשל:\n2 כוסות קמח\n1/2 כפית מלח\nביצה (בטמפרטורת החדר)" : "שלב בכל שורה, למשל:\nמחממים תנור ל-180 מעלות.\nמערבבים את היבשים בקערה."}">${esc(g.text)}</textarea></div>`).join("");
+  const draw = () => {
+    const ph = st.photo === undefined ? x?.img : st.photo?.thumb;
+    openSheet(`<h2>${x ? "עריכת מתכון" : "מתכון חדש"}</h2>
+    <div class="f"><label>שם המתכון</label><input class="in-t" id="eTitle" maxlength="100" value="${esc(r.title)}" placeholder="למשל: פנקייק של שבת בבוקר"></div>
+    <div class="f photo"><div class="pv" style="${ph ? `background-image:url('${ph}')` : ""}">${ph ? "" : "📷"}</div>
+      <div><button class="btn ghost" id="ePhoto">${ph ? "החלפת תמונה" : "הוספת תמונה"}</button>${ph ? ` <button class="btn ghost" id="eNoPhoto">הסרה</button>` : ""}<div class="hint" style="color:var(--mute);font-size:12.5px;margin-top:4px">תמונה של המנה המוכנה</div></div></div>
+    <div class="f"><label>קטגוריה</label><select class="in-t" id="eCat">${RECIPE_CATS.map((c) => `<option value="${c.id}"${c.id === r.cat ? " selected" : ""}>${c.icon} ${c.name}</option>`).join("")}</select></div>
+    <div class="f"><span class="lbl">לאיזו ארוחה? <span class="hint">אפשר כמה</span></span><div class="tog" id="eMeals">${MEALS.map((m) => `<button data-v="${m.id}" class="${st.meals.has(m.id) ? "on" : ""}">${m.icon} ${m.name}</button>`).join("")}</div></div>
+    <div class="f"><span class="lbl">כשרות</span><div class="tog" id="eKind">${KINDS.map((k) => `<button data-v="${k.id}" class="${st.kind === k.id ? "on" : ""}">${k.icon} ${k.name}</button>`).join("")}</div></div>
+    <div class="f"><span class="lbl">רמת קושי</span><div class="tog" id="eLevel">${LEVELS.map((l) => `<button data-v="${l.id}" class="${st.level === l.id ? "on" : ""}">${l.name}</button>`).join("")}</div></div>
+    <div class="f"><span class="lbl">זמנים <span class="hint">למשל "20 דקות", "שעה וחצי"</span></span>
+      <div class="row2"><input class="in-t" id="tPrep" placeholder="הכנה" value="${esc(t.prep)}"><input class="in-t" id="tCook" placeholder="בישול/אפייה" value="${esc(t.cook)}">
+      <input class="in-t" id="tRest" placeholder="המתנה/התפחה" value="${esc(t.rest)}"><input class="in-t" id="tTotal" placeholder="סה״כ (לא חובה)" value="${esc(t.total)}"></div></div>
+    <div class="f row2"><div><label>כמות</label><input class="in-t" id="eServes" placeholder="12 פנקייקים / 6 מנות" value="${esc(r.serves)}"></div><div><label>חום תנור</label><input class="in-t" id="eTemp" placeholder="180°" value="${esc(r.temp)}"></div></div>
+    <div class="f"><span class="lbl">🛒 רכיבים</span>${blocks(st.groups, "g")}<button class="btn ghost" id="addG">➕ קבוצת רכיבים נוספת</button></div>
+    <div class="f"><span class="lbl">👩‍🍳 אופן ההכנה</span>${blocks(st.steps, "s")}<button class="btn ghost" id="addS">➕ חלק נוסף</button></div>
+    <div class="f"><label>💡 טיפים והערות <span class="hint">אחד בכל שורה</span></label><textarea class="in-t" id="eNotes" style="min-height:70px">${esc((r.notes || []).join("\n"))}</textarea></div>
+    <div class="f"><label>תגיות <span class="hint">מופרדות בפסיק</span></label><input class="in-t" id="eTags" value="${esc((r.tags || []).join(", "))}">
+      <div class="tog" id="eTagSug" style="margin-top:8px">${TAGS.map((tg) => `<button data-v="${esc(tg)}">#${esc(tg)}</button>`).join("")}</div></div>
+    <div class="f"><label>מקור</label><input class="in-t" id="eSrc" placeholder="קישור, ספר, סבתא..." value="${esc(r.source)}"></div>
+    <div class="acts"><button class="btn ghost" data-close>ביטול</button><button class="btn pri" id="eSave">💾 שמירה</button></div>`, bind);
+  };
+  const collect = () => {
+    r.title = $("eTitle").value; r.cat = $("eCat").value; r.serves = $("eServes").value; r.temp = $("eTemp").value; r.source = $("eSrc").value;
+    r.times = { prep: $("tPrep").value, cook: $("tCook").value, rest: $("tRest").value, total: $("tTotal").value };
+    r.notes = $("eNotes").value.split("\n"); r.tags = $("eTags").value.split(/[,،]/).map((s) => s.trim());
+    document.querySelectorAll("#sheets .eg").forEach((el) => { const arr = el.dataset.k === "g" ? st.groups : st.steps; const g = arr[el.dataset.i]; g.title = el.querySelector('[data-f="title"]').value; g.text = el.querySelector('[data-f="text"]').value; });
+  };
+  const bind = () => {
+    const sc = document.querySelector("#sheets .in");
+    const redraw = () => { const y = document.querySelector("#sheets .in").scrollTop; collect(); draw(); document.querySelector("#sheets .in").scrollTop = y; };
+    const tog = (id, fn) => $(id).onclick = (e) => { const b = e.target.closest("[data-v]"); if (b) { fn(b.dataset.v); redraw(); } };
+    tog("eMeals", (v) => st.meals.has(v) ? st.meals.delete(v) : st.meals.add(v));
+    tog("eKind", (v) => st.kind = st.kind === v ? "" : v);
+    tog("eLevel", (v) => st.level = st.level === v ? "" : v);
+    $("eTagSug").onclick = (e) => { const b = e.target.closest("[data-v]"); if (!b) return; const cur = $("eTags").value.split(",").map((s) => s.trim()).filter(Boolean); if (!cur.includes(b.dataset.v)) cur.push(b.dataset.v); $("eTags").value = cur.join(", "); };
+    $("addG").onclick = () => { collect(); st.groups.push({ title: "", text: "" }); redraw(); };
+    $("addS").onclick = () => { collect(); st.steps.push({ title: "", text: "" }); redraw(); };
+    sc.querySelectorAll(".eg").forEach((el) => {
+      const arr = () => (el.dataset.k === "g" ? st.groups : st.steps), i = Number(el.dataset.i);
+      el.querySelector("[data-rm]").onclick = () => { collect(); const a = arr(); if (a.length > 1) a.splice(i, 1); else a[0] = { title: "", text: "" }; redraw(); };
+      el.querySelectorAll("[data-mv]").forEach((b) => b.onclick = () => { collect(); const a = arr(), j = i + Number(b.dataset.mv); if (j < 0 || j >= a.length) return; [a[i], a[j]] = [a[j], a[i]]; redraw(); });
+    });
+    $("ePhoto").onclick = () => pickPhoto((p) => { collect(); st.photo = p; redraw(); });
+    if ($("eNoPhoto")) $("eNoPhoto").onclick = () => { collect(); st.photo = null; redraw(); };
+    $("eSave").onclick = async () => {
+      collect();
+      const out = { ...r, meals: [...st.meals], kind: st.kind || undefined, level: st.level || undefined,
+        groups: st.groups.map((g) => ({ title: g.title, items: g.text.split("\n").map((ln) => orig.get(ln.trim()) || parseIngLine(ln)).filter(Boolean) })),
+        steps: st.steps.map((s) => ({ title: s.title, items: s.text.split("\n").map((ln) => ln.trim()).filter(Boolean) })) };
+      let c;
+      try { c = cleanRecipe(out, SHOP_IDS); } catch (e) { toast(e.message || "חסרים פרטים"); return; }
+      $("eSave").disabled = true;
+      try {
+        let id = x?.id;
+        if (x) await saveRecipe(x, c);
+        else id = (await fs.addDoc(recCol, { title: c.title, cat: c.cat, data: JSON.stringify(c), by: me, ts: Date.now(), updated: Date.now() })).id;
+        if (st.photo !== undefined) await savePhoto(id, st.photo);
+        closeSheet(); toast(x ? "נשמר ✨" : "המתכון נוסף לספר 🎉");
+        if (!x) go(id); else render();
+      } catch { $("eSave").disabled = false; toast("השמירה נכשלה. נסו שוב."); }
+    };
+  };
+  draw();
+}
+
+// ---------- live data ----------
+fs.onSnapshot(itemCol, (s) => { items = s.docs.map((d) => ({ id: d.id, ...d.data() })); }, () => {});
 fs.onSnapshot(recCol, (s) => {
-  recipes = s.docs.map((d) => { const v = d.data(); let r = {}; try { r = JSON.parse(v.data || "{}"); } catch {} return { id: d.id, title: v.title || r.title || "", cat: v.cat || r.cat || "other", r }; });
-  render();
-}, () => { $("main").innerHTML = '<div class="msg">אין גישה לספר המתכונים.<br>ייתכן שכללי האבטחה עוד לא עודכנו.</div>'; });
+  const out = [];
+  for (const d of s.docs) {
+    const v = d.data();
+    if (d.id === "_book") { book = v.title || "ספר המתכונים"; continue; }
+    if (d.id.startsWith("_")) continue;
+    let r = {}; try { r = JSON.parse(v.data || "{}"); } catch {}
+    out.push({ id: d.id, title: v.title || r.title || "", cat: v.cat || r.cat || "other", r, img: v.img || "", by: v.by || "", ts: v.ts || 0 });
+  }
+  if (!s.docs.some((d) => d.id === "_book")) book = "ספר המתכונים";
+  recipes = out;
+  if (!document.querySelector("#sheets .eg")) render(); // don't redraw under the editor
+}, () => { $("boot").hidden = false; $("boot").innerHTML = "אין גישה לספר המתכונים.<br>ייתכן שכללי האבטחה עוד לא עודכנו."; });
 </script>
 </body>
 </html>
