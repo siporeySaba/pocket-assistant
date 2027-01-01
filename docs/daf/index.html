@@ -73,7 +73,19 @@
   .archive li { margin:4px 0; }
   footer { color:var(--mute); font-size:13px; margin-top:30px; border-top:1px solid var(--line); padding-top:12px; }
   .empty { text-align:center; padding:80px 0; color:var(--mute); }
-  @media print { .bar, .more, nav.toc { display:none; } .card { box-shadow:none; } }
+  .bar .tools { display:flex; gap:6px; }
+  @media print {
+    :root { --bg:#fff; --paper:#fff; --ink:#000; --mute:#555; --line:#ccc; --soft:#f3f3f3; --accent:#7a2e12; --accent-soft:#f7ebe4; --blue:#1f4a6b; --blue-soft:#eef3f7; --gold:#8a6420; --gold-soft:#faf4e6; }
+    @page { size:A4; margin:14mm 12mm; }
+    body { font-size:12pt; line-height:1.55; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    .wrap { max-width:none; padding:0; }
+    .bar, .more, nav.toc, .archive { display:none !important; }
+    header { padding-top:0; }
+    .card { box-shadow:none; break-inside:avoid-page; }
+    .layers > li, .concepts, .question { break-inside:avoid; }
+    h2 { break-after:avoid; }
+    a { color:var(--blue); text-decoration:none; }
+  }
 </style>
 </head>
 <body>
@@ -98,7 +110,7 @@ function render(d, list) {
   const sp = d.spotlight;
   app.innerHTML = `
   <header>
-    <div class="bar"><span>📖 הכנה לדף היומי</span><button id="big" aria-label="גודל טקסט">א/א</button></div>
+    <div class="bar"><span>📖 הכנה לדף היומי</span><span class="tools"><button id="pdf" aria-label="הדפסה או שמירה כ-PDF">🖨️ PDF</button><button id="big" aria-label="גודל טקסט">א/א</button></span></div>
     <div class="eyebrow">${esc(d.masechet)} דף ${esc(d.dafHe)} · ${esc(dateLabel(d.date))}</div>
     <h1>${esc(d.title)}</h1>
     <div class="sub">כ-${Math.max(1, Math.round(words(d) / 200))} דקות קריאה · ${d.sugyot.length} סוגיות</div>
@@ -132,6 +144,7 @@ function render(d, list) {
 
   <div class="more">
     <a href="${esc(d.sefaria)}" target="_blank" rel="noopener">📚 הדף המלא בספריא</a>
+    <button id="pdf2">🖨️ הדפסה / שמירה כ-PDF</button>
     ${older ? `<a href="?d=${esc(older.id)}">→ ${esc(older.masechet)} ${esc(older.dafHe)}</a>` : ""}
     ${newer ? `<a href="?d=${esc(newer.id)}">${esc(newer.masechet)} ${esc(newer.dafHe)} ←</a>` : ""}
   </div>
@@ -139,6 +152,7 @@ function render(d, list) {
   <footer>נוצר ${esc(new Date(d.generatedAt).toLocaleString("he-IL"))} מתוך ${d.sourcesCount} קטעי מקור בספריא (Sefaria.org).
     ${d.check ? `נבדקו ${d.check.kept} הפניות מול הטקסט${d.check.dropped ? `, ${d.check.dropped} שלא נמצאו הוסרו` : ""}.` : ""}
     הטקסטים שייכים לבעליהם, לפי הרישיונות בספריא.</footer>`;
+  for (const b of ["pdf", "pdf2"]) document.getElementById(b).onclick = () => window.print();
   document.getElementById("big").onclick = () => { const on = document.body.classList.toggle("big"); localStorage.setItem("dafBig", on ? "1" : "0"); };
   if (location.hash) document.getElementById(location.hash.slice(1))?.scrollIntoView();
 }
