@@ -75,15 +75,40 @@
   .empty { text-align:center; padding:80px 0; color:var(--mute); }
   .bar .tools { display:flex; gap:6px; }
   @media print {
+    /* Dense print: same 12pt text, less empty space, no forced page breaks. */
     :root { --bg:#fff; --paper:#fff; --ink:#000; --mute:#555; --line:#ccc; --soft:#f3f3f3; --accent:#7a2e12; --accent-soft:#f7ebe4; --blue:#1f4a6b; --blue-soft:#eef3f7; --gold:#8a6420; --gold-soft:#faf4e6; }
-    @page { size:A4; margin:14mm 12mm; }
-    body { font-size:12pt; line-height:1.55; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+    @page { size:A4; margin:10mm 11mm; }
+    body { font-size:12pt; line-height:1.42; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
     .wrap { max-width:none; padding:0; }
     .bar, .more, nav.toc, .archive { display:none !important; }
-    header { padding-top:0; }
-    .card { box-shadow:none; break-inside:avoid-page; }
-    .layers > li, .concepts, .question { break-inside:avoid; }
-    h2 { break-after:avoid; }
+    header { padding:0; }
+    .eyebrow { margin:0; }
+    h1 { font-size:20pt; margin:0 0 2pt; }
+    .sub { display:none; }
+    .chips { margin:3pt 0 0; gap:3pt; }
+    .chips li { padding:0 7px; font-size:10.5pt; }
+    .lead { font-size:12pt; line-height:1.42; margin:6pt 0 4pt; }
+    .note { padding:3pt 8pt; margin:4pt 0 0; font-size:10pt; border-radius:6px; }
+    h2 { font-size:15pt; margin:10pt 0 2pt; break-after:avoid; }
+    .card { box-shadow:none; border:0; border-top:1px solid var(--line); border-radius:0; padding:5pt 0 3pt; margin:0; background:none; }
+    .card h3 { font-size:13.5pt; margin:0; break-after:avoid; }
+    .where { margin:0 0 1pt; font-size:10pt; }
+    .card p { margin:2pt 0; }
+    .concepts { background:none; border-inline-start:3px solid var(--line); border-radius:0; padding:0 8pt; margin:3pt 0; }
+    .concepts div { margin:0; }
+    .src { margin:2pt 0 0; }
+    .src li { margin:1pt 0; padding-inline-start:14px; }
+    .src li::before { font-size:9pt; top:1pt; }
+    .q { display:inline; margin-inline-start:6px; font-size:11pt; }
+    .spot { border:0; border-top:2px solid var(--blue); background:none; }
+    .spot .why { margin:1pt 0 3pt; }
+    .layers { margin:3pt 0 0; }
+    .layers::before { inset-inline-start:6px; }
+    .layers > li { padding-inline-start:20px; margin:0 0 5pt; }
+    .layers > li::before { inset-inline-start:1px; top:5pt; width:10px; height:10px; border-width:2px; }
+    .layers p { margin:1pt 0; }
+    .question { padding:4pt 8pt; margin-top:4pt; break-inside:avoid; }
+    footer { margin-top:6pt; padding-top:3pt; font-size:9pt; }
     a { color:var(--blue); text-decoration:none; }
   }
 </style>
